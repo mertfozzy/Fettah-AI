@@ -1,57 +1,33 @@
-# Implementation Plan - Rich Home Dashboard for Fettah AI
+# Implementation Plan - Gemini AI Chat Activation & Polish
 
-Transform the `HomeScreen` into a feature-packed dashboard with live prayer times, countdowns, and various Islamic tools.
+Fully activate and polish the **Fettah AI Chat** experience with secure API key management, improved spiritual guidance logic, and a premium Glassmorphic UI.
 
 ## Proposed Changes
 
-### Data Layer (Networking & Models)
-
-#### [NEW] [PrayerTimesModels.kt](file:///C:/fettahai/app/src/main/java/com/mertologue/fettahai/data/model/PrayerTimesModels.kt)
-- Define data classes for the Aladhan API response: `PrayerResponse`, `Timings`, `DateInfo`, `HijriDate`.
-
-#### [NEW] [AladhanApiService.kt](file:///C:/fettahai/app/src/main/java/com/mertologue/fettahai/data/api/AladhanApiService.kt)
-- Define Retrofit interface with `getTimingsByCity`.
-
-#### [NEW] [PrayerTimesRepository.kt](file:///C:/fettahai/app/src/main/java/com/mertologue/fettahai/data/repository/PrayerTimesRepository.kt)
-- Implement repository to fetch and provide prayer time data.
-
 ### Business Logic
 
-#### [NEW] [HomeViewModel.kt](file:///C:/fettahai/app/src/main/java/com/mertologue/fettahai/ui/home/HomeViewModel.kt)
-- Fetch prayer times on init.
-- Implement live countdown logic for the next prayer.
-- Manage Zikirmatik counter state.
-- Handle loading and error states for the UI.
+#### [MODIFY] [ChatViewModel.kt](file:///C:/fettahai/app/src/main/java/com/mertologue/fettahai/chat/ChatViewModel.kt)
+- **Secure Initialization**: Use `BuildConfig.GEMINI_API_KEY` for the `GenerativeModel`.
+- **Turkish System Prompt**: Implement the detailed "Sen Fettah AI'sın" instructions to ensure compassionate, 3-step structured responses.
+- **Robust Parsing**: Refine `parseResponse` to match the updated prompt markers (`AYET:`, `REFLECTION:`, `DUA:`).
+- **Error Handling**: Implement specific handling for network issues and API quota limits with descriptive Turkish error messages.
 
-### UI Components
+### UI & UX Refinement
 
-#### [NEW] [HomeScreen.kt](file:///C:/fettahai/app/src/main/java/com/mertologue/fettahai/ui/home/HomeScreen.kt)
-- Build the main dashboard using `LazyColumn`.
-- Implement 10 distinct sections/cards:
-    1. Header & Location Bar
-    2. Next Prayer Countdown Banner
-    3. Daily Prayer Times Horizontal Grid
-    4. Günün Ayeti (Verse of the Day)
-    5. Günün Duası / Hadisi
-    6. Fettah AI Quick Entry Banner
-    7. Esmaül Hüsna Carousel
-    8. Hızlı Zikirmatik
-    9. Kıble Yönü Quick Card
-    10. Hicri Takvim & Upcoming Events
-
-### Navigation Integration
-
-#### [MODIFY] [AppNavigation.kt](file:///C:/fettahai/app/src/main/java/com/mertologue/fettahai/navigation/AppNavigation.kt)
-- Replace Home placeholder with the new `HomeScreen`.
+#### [MODIFY] [FettahAIChatScreen.kt](file:///C:/fettahai/app/src/main/java/com/mertologue/fettahai/chat/FettahAIChatScreen.kt)
+- **Premium Bubbles**: Apply `BorderStroke(1.dp, Color(0xD4D4AF37))` and glassmorphic translucent backgrounds to AI message cards.
+- **Quick Start UI**: Add a horizontal scroll bar with "Hızlı Başlangıç Soruları" (e.g., "Gelecek kaygısı yaşıyorum") visible only when the chat is empty.
+- **Pulsing Loader**: Implement an animated pulsing loading indicator using `InfiniteTransition`.
+- **Input Validation**: Disable the Send FAB when the input is blank or the AI is busy generating.
+- **Visual Elevation**: Add a subtle gradient background to the chat container matching the Home screen.
 
 ## Verification Plan
 
 ### Automated Tests
-- `gradlew assembleDebug` to ensure all new components compile.
+- `gradlew assembleDebug` to ensure `BuildConfig` and dependencies are correctly configured.
 
 ### Manual Verification
-- Verify prayer times match Istanbul data.
-- Ensure the countdown timer updates every second.
-- Test Zikirmatik button increments the counter.
-- Verify horizontal scrolling in Prayer Times and Esmaül Hüsna sections.
-- Check error state handling by disabling internet.
+- **Empty State**: Verify quick start questions appear and correctly trigger the chat when tapped.
+- **AI Interaction**: Send a struggle (e.g., "Sınav stresim var") and verify the 3-step Turkish response structure.
+- **Error Handling**: Simulate no internet and verify the user-friendly error card/toast.
+- **Navigation**: Ensure the back button and bottom bar work correctly while in the chat.

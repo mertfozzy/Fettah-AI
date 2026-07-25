@@ -2,6 +2,7 @@ package com.mertologue.fettahai.ui.home
 
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -38,9 +39,27 @@ fun HomeScreen(
     val uiState by viewModel.uiState.collectAsState()
     val countdown by viewModel.countdown.collectAsState()
     val nextPrayer by viewModel.nextPrayer.collectAsState()
-    val zikirCount by viewModel.zikirCount.collectAsState()
+    val dailyHadith by viewModel.dailyHadith.collectAsState()
+    val dailyFact by viewModel.dailyFact.collectAsState()
 
-    Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    listOf(MaterialTheme.colorScheme.background, Color(0xFF070B16))
+                )
+            )
+    ) {
+        // Decorative background elements
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            drawCircle(
+                color = WarmGold.copy(alpha = 0.03f),
+                radius = 400.dp.toPx(),
+                center = androidx.compose.ui.geometry.Offset(size.width, 0f)
+            )
+        }
+
         when (val state = uiState) {
             is HomeUiState.Loading -> {
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center), color = WarmGold)
@@ -50,9 +69,8 @@ fun HomeScreen(
                     data = state.data,
                     countdown = countdown,
                     nextPrayer = nextPrayer,
-                    zikirCount = zikirCount,
-                    onZikirClick = viewModel::incrementZikir,
-                    onZikirReset = viewModel::resetZikir,
+                    dailyHadith = dailyHadith,
+                    dailyFact = dailyFact,
                     onNavigateToChat = onNavigateToChat
                 )
             }
@@ -72,9 +90,8 @@ fun HomeContent(
     data: com.mertologue.fettahai.data.model.PrayerData,
     countdown: String,
     nextPrayer: String,
-    zikirCount: Int,
-    onZikirClick: () -> Unit,
-    onZikirReset: () -> Unit,
+    dailyHadith: com.mertologue.fettahai.ui.home.Hadith,
+    dailyFact: com.mertologue.fettahai.ui.home.IslamicFact,
     onNavigateToChat: () -> Unit
 ) {
     LazyColumn(
@@ -86,10 +103,11 @@ fun HomeContent(
         item { CountdownBanner(nextPrayer, countdown) }
         item { PrayerTimesGrid(data.timings, nextPrayer) }
         item { VerseOfTheDay() }
+        item { HadithOfTheDayCard(dailyHadith) }
         item { DuaOfTheDay() }
         item { AiQuickEntry(onNavigateToChat) }
+        item { IslamicFactCard(dailyFact) }
         item { EsmaulHusnaCarousel() }
-        item { ZikirmatikCard(zikirCount, onZikirClick, onZikirReset) }
         item { QiblaQuickCard() }
         item { UpcomingEventsCard() }
     }
@@ -213,31 +231,36 @@ fun PrayerTimesGrid(timings: Timings, nextPrayer: String) {
 fun VerseOfTheDay() {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        colors = CardDefaults.cardColors(containerColor = Color(0x1F0F172A)),
+        border = BorderStroke(1.dp, WarmGold.copy(alpha = 0.3f)),
+        shape = RoundedCornerShape(24.dp)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.MenuBook, contentDescription = null, tint = WarmGold)
+                Icon(Icons.Default.MenuBook, contentDescription = null, tint = WarmGold, modifier = Modifier.size(20.dp))
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(text = "Günün Ayeti", style = MaterialTheme.typography.titleMedium, color = WarmGold)
             }
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ",
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp),
                 modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
+                color = Color.White
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = "\"Şüphesiz her zorlukla beraber bir kolaylık vardır.\"",
                 style = MaterialTheme.typography.bodyLarge,
-                fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
+                fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
+                color = Color.White.copy(alpha = 0.9f)
             )
+            Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "İnşirah Suresi, 5. Ayet",
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = WarmGold.copy(alpha = 0.6f)
             )
         }
     }
@@ -313,38 +336,60 @@ fun EsmaulHusnaCarousel() {
 }
 
 @Composable
-fun ZikirmatikCard(count: Int, onClick: () -> Unit, onReset: () -> Unit) {
+fun HadithOfTheDayCard(hadith: com.mertologue.fettahai.ui.home.Hadith) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        colors = CardDefaults.cardColors(containerColor = Color(0x1F0F172A)),
+        border = BorderStroke(1.dp, WarmGold.copy(alpha = 0.2f)),
+        shape = RoundedCornerShape(24.dp)
     ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column {
-                Text(text = "Zikirmatik", style = MaterialTheme.typography.titleMedium, color = WarmGold)
-                Text(text = "Subhanallah", style = MaterialTheme.typography.bodySmall)
-                Text(
-                    text = count.toString(),
-                    style = MaterialTheme.typography.displaySmall,
-                    color = Color.White
-                )
+        Column(modifier = Modifier.padding(20.dp)) {
+            Text(text = "Günün Hadis-i Şerifi", style = MaterialTheme.typography.titleMedium, color = WarmGold)
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = "\"${hadith.text}\"",
+                style = MaterialTheme.typography.bodyLarge,
+                color = Color.White.copy(alpha = 0.9f)
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "— ${hadith.source}",
+                style = MaterialTheme.typography.labelSmall,
+                color = WarmGold.copy(alpha = 0.6f),
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.End
+            )
+        }
+    }
+}
+
+@Composable
+fun IslamicFactCard(fact: com.mertologue.fettahai.ui.home.IslamicFact) {
+    Surface(
+        color = Color(0x1F0F172A),
+        shape = RoundedCornerShape(24.dp),
+        border = BorderStroke(1.dp, WarmGold.copy(alpha = 0.2f)),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(20.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Lightbulb, contentDescription = null, tint = WarmGold, modifier = Modifier.size(20.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(text = "Günün İslami Bilgisi", style = MaterialTheme.typography.titleMedium, color = WarmGold)
             }
-            Row {
-                IconButton(onClick = onReset) {
-                    Icon(Icons.Default.Refresh, contentDescription = null, tint = Color.Red.copy(alpha = 0.7f))
-                }
-                Button(
-                    onClick = onClick,
-                    colors = ButtonDefaults.buttonColors(containerColor = WarmGold),
-                    shape = CircleShape,
-                    modifier = Modifier.size(64.dp)
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = null, tint = DeepEmerald)
-                }
-            }
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = fact.question, 
+                style = MaterialTheme.typography.bodyLarge, 
+                fontWeight = FontWeight.Bold,
+                color = Color.White
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = fact.answer, 
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.8f)
+            )
         }
     }
 }

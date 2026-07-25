@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -15,6 +17,16 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // local.properties içinden API Key'i okuyup BuildConfig'e aktaran yapı
+        val properties = Properties()
+        val localPropertiesFile = rootProject.file("local.properties")
+        if (localPropertiesFile.exists()) {
+            properties.load(localPropertiesFile.inputStream())
+        }
+        val apiKey = properties.getProperty("GEMINI_API_KEY") ?: ""
+
+        buildConfigField("String", "GEMINI_API_KEY", "\"$apiKey\"")
     }
 
     buildTypes {
@@ -31,6 +43,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true // BuildConfig özelliğini aktif eder
     }
 }
 
@@ -63,9 +76,16 @@ dependencies {
     // Services
     implementation(libs.play.services.location)
     implementation(libs.play.services.ads)
+    implementation(libs.play.services.maps)
 
     // AI
     implementation(libs.generativeai)
+
+    // Data Management
+    implementation(libs.androidx.datastore.preferences)
+
+    // Maps
+    implementation(libs.maps.compose)
 
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))

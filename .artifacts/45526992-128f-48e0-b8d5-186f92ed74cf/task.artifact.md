@@ -1,25 +1,14 @@
-- [x] DEPENDENCIES CONFIGURATION
-    - [x] Update `libs.versions.toml`
-    - [x] Update `build.gradle.kts (:app)`
-- [x] THEME & COLOR PALETTE
-    - [x] Update `Color.kt` with Deep Emerald, Dark Navy, and Gold
-    - [x] Update `Type.kt` for tranquil typography
-    - [x] Update `Theme.kt` for dark-first spiritual theme
-- [x] NAVIGATION & LAYOUT STRUCTURE
-    - [x] Create `Screen.kt` for routes
-    - [x] Create `AppNavigation.kt` with NavHost and placeholder screens
-- [x] INITIAL IMPLEMENTATION
-    - [x] Update `MainActivity.kt` with Scaffold, BottomBar, and NavHost
-- [x] LIVE DATA & API INTEGRATION
-    - [x] Create `PrayerTimesModels.kt`
-    - [x] Create `AladhanApiService.kt`
-    - [x] Create `PrayerTimesRepository.kt`
-    - [x] Enable Library Desugaring for `java.time` support
-- [x] HOME DASHBOARD UI
-    - [x] Implement `HomeViewModel.kt` with countdown and zikir logic
-    - [x] Implement `HomeScreen.kt` with 10 feature sections
-    - [x] Apply modern spiritual theme (Emerald/Gold)
-- [x] NAVIGATION
-    - [x] Integrate `HomeScreen` into `AppNavigation.kt`
+- [x] GEMINI AI ACTIVATION
+    - [x] Secure API Key usage via `BuildConfig.GEMINI_API_KEY`
+    - [x] Implement detailed Turkish System Instruction for Fettah AI
+    - [x] Refine 3-step structured response parsing (AYET, REFLECTION, DUA)
+- [x] CHAT UI ENHANCEMENTS
+    - [x] Add horizontal "Hızlı Başlangıç Soruları" for empty state
+    - [x] Implement premium Glassmorphic message bubbles with Gold borders
+    - [x] Add animated pulsing Typing Indicator
+    - [x] Implement input validation and gradient background
+- [x] NAVIGATION & LOCALIZATION
+    - [x] Translate all tab labels to Turkish
+    - [x] Update icons with Material 3 filled/outlined switching
 - [x] VERIFICATION
-    - [x] Successful Gradle build with desugaring
+    - [x] Successful Gradle build with `BuildConfig` active

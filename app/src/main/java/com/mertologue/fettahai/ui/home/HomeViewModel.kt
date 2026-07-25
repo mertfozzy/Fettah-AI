@@ -20,6 +20,9 @@ sealed class HomeUiState {
     data class Error(val message: String) : HomeUiState()
 }
 
+data class Hadith(val text: String, val source: String)
+data class IslamicFact(val question: String, val answer: String)
+
 class HomeViewModel : ViewModel() {
     private val repository = PrayerTimesRepository()
 
@@ -32,8 +35,11 @@ class HomeViewModel : ViewModel() {
     private val _nextPrayer = MutableStateFlow("")
     val nextPrayer: StateFlow<String> = _nextPrayer.asStateFlow()
 
-    private val _zikirCount = MutableStateFlow(0)
-    val zikirCount: StateFlow<Int> = _zikirCount.asStateFlow()
+    private val _dailyHadith = MutableStateFlow(Hadith("İman etmedikçe cennete giremezsiniz, birbirinizi sevmedikçe de iman etmiş olmazsınız.", "Müslim"))
+    val dailyHadith: StateFlow<Hadith> = _dailyHadith.asStateFlow()
+
+    private val _dailyFact = MutableStateFlow(IslamicFact("Soru: İslam\u0027ın temel şartları nelerdir?", "Cevap: Kelime-i Şahadet getirmek, Namaz kılmak, Zekat vermek, Oruç tutmak ve Hac\u0027ca gitmektir."))
+    val dailyFact: StateFlow<IslamicFact> = _dailyFact.asStateFlow()
 
     private var countdownJob: Job? = null
 
@@ -85,13 +91,5 @@ class HomeViewModel : ViewModel() {
                 delay(1000)
             }
         }
-    }
-
-    fun incrementZikir() {
-        _zikirCount.value++
-    }
-
-    fun resetZikir() {
-        _zikirCount.value = 0
     }
 }

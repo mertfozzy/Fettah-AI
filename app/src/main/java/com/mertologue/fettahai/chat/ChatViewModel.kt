@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.ai.client.generativeai.GenerativeModel
 import com.google.ai.client.generativeai.type.content
+import com.mertologue.fettahai.BuildConfig
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,12 +21,16 @@ class ChatViewModel : ViewModel() {
     private val _inputText = MutableStateFlow("")
     val inputText: StateFlow<String> = _inputText.asStateFlow()
 
-    // NOTE: Replace with actual API key. Using a placeholder for now.
     private val generativeModel = GenerativeModel(
-        modelName = "gemini-1.5-flash",
-        apiKey = "YOUR_GEMINI_API_KEY",
+        modelName = "gemini-2.0-flash",
+        apiKey = BuildConfig.GEMINI_API_KEY,
         systemInstruction = content {
-            text("You are Fettah AI, a compassionate, empathetic, and wise Islamic spiritual companion. Users will share their personal struggles, feelings, stress, or questions. Your goal is to provide spiritual comfort, emotional support, and authentic guidance. Always structure your response in Turkish with: 1) Relevant Quranic Ayah or Authentic Hadith (with reference), 2) Empathetic spiritual reflection/advice, and 3) A short comforting Dua. Keep your tone gentle, peaceful, and respectful. Format your response exactly like this: AYET: [text] REFLECTION: [text] DUA: [text]")
+            text("Sen Fettah AI\u0027sın. İnsanların manevi sıkıntılarına, günlük dertlerine, stres ve kaygılarına empatiyle yaklaşan, iç ferahlatan ve yol gösteren bilge bir İslami asistansın. " +
+                 "Sana gelen mesajlara her zaman şu 3 adımlı yapıda ve nazik, huzur veren bir Türkçe ile cevap ver: " +
+                 "1) AYET: Ayet veya Hadis-i Şerif (Arapça, Türkçe Meali ve Sure/Ayet adı). " +
+                 "2) REFLECTION: Manevi Değerlendirme & Tavsiye. " +
+                 "3) DUA: Özel Dua. " +
+                 "Cevabını MUTLAKA şu başlıklarla ayır: AYET:, REFLECTION:, DUA:")
         }
     )
 
@@ -33,18 +38,24 @@ class ChatViewModel : ViewModel() {
         _inputText.value = text
     }
 
+    fun quickStart(question: String) {
+        _inputText.value = question
+        sendMessage()
+    }
+
     fun sendMessage() {
         val text = _inputText.value.trim()
         if (text.isEmpty() || _isLoading.value) return
 
-        _messages.value = _messages.value + ChatMessage(text = text, role = MessageRole.USER)
+        val userMessage = ChatMessage(text = text, role = MessageRole.USER)
+        _messages.value = _messages.value + userMessage
         _inputText.value = ""
         _isLoading.value = true
 
         viewModelScope.launch {
             try {
                 val response = generativeModel.generateContent(text)
-                val aiResponseText = response.text ?: "Özür dilerim, şu an yanıt veremiyorum."
+                val aiResponseText = response.text ?: "Özür dilerim, şu an bir yanıt oluşturamadım. Lütfen tekrar dener misin?"
                 val structured = parseResponse(aiResponseText)
                 
                 _messages.value = _messages.value + ChatMessage(
@@ -53,8 +64,13 @@ class ChatViewModel : ViewModel() {
                     structuredResponse = structured
                 )
             } catch (e: Exception) {
+                val errorMsg = when {
+                    e.message?.contains("429") == true -> "Çok fazla istek yapıldı. Lütfen biraz bekleyip tekrar dene."
+                    e.message?.contains("Unable to resolve host") == true -> "İnternet bağlantını kontrol eder misin?"
+                    else -> "Bir hata oluştu: ${e.localizedMessage}"
+                }
                 _messages.value = _messages.value + ChatMessage(
-                    text = "Bir hata oluştu: ${e.message}",
+                    text = errorMsg,
                     role = MessageRole.AI
                 )
             } finally {
@@ -69,7 +85,7 @@ class ChatViewModel : ViewModel() {
             val reflectionPart = text.substringAfter("REFLECTION:", "").substringBefore("DUA:").trim()
             val duaPart = text.substringAfter("DUA:", "").trim()
             
-            if (ayahPart.isNotEmpty()) {
+            if (ayahPart.isNotEmpty() && reflectionPart.isNotEmpty()) {
                 ChatResponse(ayahPart, reflectionPart, duaPart)
             } else null
         } catch (e: Exception) {
