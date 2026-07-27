@@ -3,6 +3,10 @@ package com.mertologue.fettahai.ui.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mertologue.fettahai.data.model.PrayerData
+import com.mertologue.fettahai.data.repository.DailyContentRepository
+import com.mertologue.fettahai.data.repository.DailyDua
+import com.mertologue.fettahai.data.repository.DailyHadith
+import com.mertologue.fettahai.data.repository.DailyVerse
 import com.mertologue.fettahai.data.repository.PrayerTimesRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -11,7 +15,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.time.LocalTime
-import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 
 sealed class HomeUiState {
@@ -19,9 +22,6 @@ sealed class HomeUiState {
     data class Success(val data: PrayerData) : HomeUiState()
     data class Error(val message: String) : HomeUiState()
 }
-
-data class Hadith(val text: String, val source: String)
-data class IslamicFact(val question: String, val answer: String)
 
 class HomeViewModel : ViewModel() {
     private val repository = PrayerTimesRepository()
@@ -35,11 +35,14 @@ class HomeViewModel : ViewModel() {
     private val _nextPrayer = MutableStateFlow("")
     val nextPrayer: StateFlow<String> = _nextPrayer.asStateFlow()
 
-    private val _dailyHadith = MutableStateFlow(Hadith("İman etmedikçe cennete giremezsiniz, birbirinizi sevmedikçe de iman etmiş olmazsınız.", "Müslim"))
-    val dailyHadith: StateFlow<Hadith> = _dailyHadith.asStateFlow()
+    private val _dailyVerse = MutableStateFlow(DailyContentRepository.getDailyVerse())
+    val dailyVerse: StateFlow<DailyVerse> = _dailyVerse.asStateFlow()
 
-    private val _dailyFact = MutableStateFlow(IslamicFact("Soru: İslam\u0027ın temel şartları nelerdir?", "Cevap: Kelime-i Şahadet getirmek, Namaz kılmak, Zekat vermek, Oruç tutmak ve Hac\u0027ca gitmektir."))
-    val dailyFact: StateFlow<IslamicFact> = _dailyFact.asStateFlow()
+    private val _dailyHadith = MutableStateFlow(DailyContentRepository.getDailyHadith())
+    val dailyHadith: StateFlow<DailyHadith> = _dailyHadith.asStateFlow()
+
+    private val _dailyDua = MutableStateFlow(DailyContentRepository.getDailyDua())
+    val dailyDua: StateFlow<DailyDua> = _dailyDua.asStateFlow()
 
     private var countdownJob: Job? = null
 
@@ -50,11 +53,11 @@ class HomeViewModel : ViewModel() {
     private fun fetchPrayerTimes() {
         viewModelScope.launch {
             try {
-                val response = repository.getPrayerTimes("Istanbul", "Turkey")
+                val response = repository.getPrayerTimes("London", "UK") // Changed to London for English default
                 _uiState.value = HomeUiState.Success(response.data)
                 startCountdown(response.data.timings)
             } catch (e: Exception) {
-                _uiState.value = HomeUiState.Error("Ezan vakitleri alınamadı.")
+                _uiState.value = HomeUiState.Error("Could not fetch prayer times.")
             }
         }
     }
@@ -65,29 +68,29 @@ class HomeViewModel : ViewModel() {
             while (true) {
                 val now = LocalTime.now()
                 val prayerTimes = listOf(
-                    "İmsak" to timings.imsak,
-                    "Güneş" to timings.gunes,
-                    "Öğle" to timings.ogle,
-                    "İkindi" to timings.ikindi,
-                    "Akşam" to timings.aksam,
-                    "Yatsı" to timings.yatsi
+                    "Fajr" to timings.imsak,
+                    "Sunrise" to timings.gunes,
+                    "Dhuhr" to timings.ogle,
+                    "Asr" to timings.ikindi,
+                    "Maghrib" to timings.aksam,
+                    "Isha" to timings.yatsi
                 )
 
                 val next = prayerTimes.firstOrNull { 
                     LocalTime.parse(it.second) > now 
-                } ?: prayerTimes.first() // If all passed, next is tomorrow's imsak
+                } ?: prayerTimes.first()
 
                 _nextPrayer.value = next.first
                 val nextTime = LocalTime.parse(next.second)
                 
                 var diff = now.until(nextTime, ChronoUnit.SECONDS)
-                if (diff < 0) diff += 24 * 3600 // Handle next day
+                if (diff < 0) diff += 24 * 3600
 
                 val hours = diff / 3600
                 val minutes = (diff % 3600) / 60
                 val seconds = diff % 60
                 
-                _countdown.value = String.format(java.util.Locale.getDefault(), "%02ds %02ddk %02ds", hours, minutes, seconds)
+                _countdown.value = String.format(java.util.Locale.getDefault(), "%02d:%02d:%02d", hours, minutes, seconds)
                 delay(1000)
             }
         }

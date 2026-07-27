@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Fettah AI"
+rootProject.name = "Fettah"
 include(":app")

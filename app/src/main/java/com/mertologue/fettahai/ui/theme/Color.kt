@@ -2,21 +2,20 @@ package com.mertologue.fettahai.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Brand Palette
-val DeepEmerald = Color(0xFF0A3A2A)
-val DarkNavy = Color(0xFF0F172A)
-val WarmGold = Color(0xFFD4AF37)
-val MutedSlate = Color(0xFF334155)
+// Premium "Feature Graphic" Palette
+val WarmIvory = Color(0xFFF5F2EC) // Main Background
+val PureWhite = Color(0xFFFFFFFF) // Cards
+val SageTint = Color(0xFFEAEFEA) // Container Tint
+val EmeraldStart = Color(0xFF2C5E48) // Featured Card Start
+val EmeraldEnd = Color(0xFF1D4333) // Featured Card End
+val WarmGold = Color(0xFFC89D42) // Accents & Icons
+val CharcoalNavy = Color(0xFF1E293B) // Main Text
+val OliveGrey = Color(0xFF64748B) // Muted Text
 
 // Functional Colors
-val Background = DarkNavy
-val Surface = Color(0xFF1E293B) // Slate 800
-val OnSurface = Color(0xFFF8FAFC) // Slate 50
-val Primary = DeepEmerald
-val OnPrimary = Color.White
-val Secondary = WarmGold
-val OnSecondary = DarkNavy
+val ErrorRed = Color(0xFFB91C1C)
 
-// Glassmorphism support colors
-val GlassBackground = Color(0x330F172A)
-val GlassBorder = Color(0x33FFFFFF)
+// Dark Mode (Retained for high contrast)
+val DarkBackground = Color(0xFF0F172A)
+val DarkSurface = Color(0xFF1E293B)
+val DarkOnSurface = Color(0xFFF8FAFC)

@@ -54,10 +54,10 @@ class ToolsViewModel(application: Application) : AndroidViewModel(application) {
     // Quiz
     private val _quizQuestion = MutableStateFlow(
         QuizQuestion(
-            "İslam\u0027ın temel şartlarından hangisi mali bir ibadettir?",
-            listOf("Namaz Kılmak", "Oruç Tutmak", "Zekat Vermek", "Hacca Gitmek"),
+            "Which of the pillars of Islam is a financial obligation?",
+            listOf("Prayer (Salah)", "Fasting (Sawm)", "Almsgiving (Zakat)", "Pilgrimage (Hajj)"),
             2,
-            "Zekat, zengin olan Müslümanların yılda bir kez mallarının belli bir miktarını fakirlere vermesidir."
+            "Zakat is the requirement that certain Muslims, who are wealthy enough, must give a portion of their wealth to the poor."
         )
     )
     val quizQuestion: StateFlow<QuizQuestion> = _quizQuestion.asStateFlow()
@@ -83,9 +83,8 @@ class ToolsViewModel(application: Application) : AndroidViewModel(application) {
     private fun fetchNearbyMosques() {
         // Mock data for demo
         _nearbyMosques.value = listOf(
-            Mosque("Sultanahmet Camii", LatLng(41.0054, 28.9768), "450m"),
-            Mosque("Ayasofya-i Kebir Cami-i Şerifi", LatLng(41.0086, 28.9802), "850m"),
-            Mosque("Süleymaniye Camii", LatLng(41.0162, 28.9644), "1.2km")
+            Mosque("Regent's Park Mosque", LatLng(51.5284, -0.1654), "1.2km"),
+            Mosque("East London Mosque", LatLng(51.5175, -0.0655), "3.5km")
         )
     }
 
@@ -111,9 +110,6 @@ class ToolsViewModel(application: Application) : AndroidViewModel(application) {
     fun incrementZikir() {
         _zikirCount.value++
         vibrate(50)
-        if (_zikirCount.value % zikirLimit.value == 0) {
-            vibrate(200)
-        }
     }
 
     fun resetZikir() {

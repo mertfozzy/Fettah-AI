@@ -78,9 +78,6 @@ dependencies {
     implementation(libs.play.services.ads)
     implementation(libs.play.services.maps)
 
-    // AI
-    implementation(libs.generativeai)
-
     // Data Management
     implementation(libs.androidx.datastore.preferences)
 
