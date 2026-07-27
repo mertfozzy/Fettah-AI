@@ -1,4 +1,5 @@
 import java.util.Properties
+import java.io.FileInputStream
 
 plugins {
     alias(libs.plugins.android.application)
@@ -6,15 +7,27 @@ plugins {
 }
 
 android {
+
+    val localProperties = Properties()
+    val localPropertiesFile = rootProject.file("local.properties")
+    if (localPropertiesFile.exists()) {
+        localProperties.load(FileInputStream(localPropertiesFile))
+    }
+
+    val groqApiKey = localProperties.getProperty("GROQ_API_KEY") ?: ""
     namespace = "com.mertologue.fettahai"
     compileSdk = 37
 
     defaultConfig {
+        buildConfigField("String", "GROQ_API_KEY", "\"$groqApiKey\"")
         applicationId = "com.mertologue.fettahai"
         minSdk = 24
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
+        buildFeatures {
+            buildConfig = true
+        }
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -31,8 +44,14 @@ android {
 
     buildTypes {
         release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "src/main/keepRules/rules.keep"
+            )
             optimization {
-                enable = false
+                enable = true
             }
         }
     }

@@ -19,28 +19,45 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.lifecycle.viewmodel.compose.viewModel
+
 data class ChatMessage(val text: String, val isUser: Boolean)
 
 @Composable
-fun ChatScreen() {
-    val messages = remember { mutableStateListOf<ChatMessage>() }
+fun ChatScreen(viewModel: ChatViewModel = viewModel()) {
+    val messages = viewModel.messages
+    val isLoading by viewModel.isLoading.collectAsState()
     var inputText by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
-    val coroutineScope = rememberCoroutineScope()
 
-    val quickPrompts = listOf("Anxious", "Happy", "Need Prayer", "Suggest Dua")
+    val quickPrompts = listOf("Kaygılıyım", "Mutlu Hissediyorum", "Duaya İhtiyacım Var", "Dua Önerir misin?")
+
+    // Keyboard visibility detection
+    val isKeyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+
+    // Scroll to bottom when new messages arrive or keyboard opens
+    LaunchedEffect(messages.size, isKeyboardVisible) {
+        if (messages.isNotEmpty()) {
+            listState.animateScrollToItem(messages.size - 1)
+        }
+    }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .imePadding() // Only IME padding here as requested
     ) {
         // Header
         Text(
-            text = "AI Spiritual Companion",
-            style = MaterialTheme.typography.displaySmall,
+            text = "Manevi Rehber",
+            style = MaterialTheme.typography.titleLarge.copy(
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold
+            ),
             color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
         )
 
         // Quick Emotion Chips
@@ -54,9 +71,15 @@ fun ChatScreen() {
             quickPrompts.forEach { prompt ->
                 AssistChip(
                     onClick = {
-                        inputText = prompt
+                        viewModel.sendMessage(prompt)
                     },
-                    label = { Text(prompt) },
+                    label = { 
+                        Text(
+                            text = prompt,
+                            fontSize = 13.sp,
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+                        ) 
+                    },
                     modifier = Modifier.padding(horizontal = 4.dp),
                     colors = AssistChipDefaults.assistChipColors(
                         containerColor = MaterialTheme.colorScheme.surface,
@@ -74,59 +97,100 @@ fun ChatScreen() {
                 .weight(1f)
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp),
-            contentPadding = PaddingValues(vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            contentPadding = PaddingValues(vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(messages) { message ->
                 ChatBubble(message)
+            }
+            if (isLoading) {
+                item {
+                    TypingIndicator()
+                }
             }
         }
 
         // Input Bar
         Surface(
             color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 2.dp,
+            tonalElevation = 3.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
             Row(
                 modifier = Modifier
-                    .padding(12.dp)
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
                     .fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 OutlinedTextField(
                     value = inputText,
                     onValueChange = { inputText = it },
-                    placeholder = { Text("How do you feel?") },
+                    placeholder = { 
+                        Text(
+                            "Nasıl hissediyorsun?",
+                            fontSize = 14.sp
+                        ) 
+                    },
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(24.dp),
+                    shape = RoundedCornerShape(20.dp),
+                    enabled = !isLoading,
+                    singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
                     )
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 IconButton(
                     onClick = {
                         if (inputText.isNotBlank()) {
-                            val userText = inputText
-                            messages.add(ChatMessage(userText, true))
+                            viewModel.sendMessage(inputText)
                             inputText = ""
-                            coroutineScope.launch {
-                                listState.animateScrollToItem(messages.size - 1)
-                                delay(1000)
-                                messages.add(ChatMessage("I understand you are feeling $userText. May Allah bring peace to your heart and guide you.", false))
-                                listState.animateScrollToItem(messages.size - 1)
-                            }
                         }
                     },
+                    enabled = !isLoading && inputText.isNotBlank(),
+                    modifier = Modifier.size(40.dp),
                     colors = IconButtonDefaults.iconButtonColors(
                         containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                        disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
                     )
                 ) {
-                    Icon(Icons.Default.Send, contentDescription = "Send")
+                    Icon(
+                        Icons.Default.Send, 
+                        contentDescription = "Gönder",
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+fun TypingIndicator() {
+    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+        Surface(
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+            shape = RoundedCornerShape(12.dp),
+            tonalElevation = 1.dp
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Fettah AI yazıyor...",
+                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                CircularProgressIndicator(
+                    modifier = Modifier.size(10.dp),
+                    strokeWidth = 2.dp,
+                    color = MaterialTheme.colorScheme.primary
+                )
             }
         }
     }
@@ -137,23 +201,26 @@ fun ChatBubble(message: ChatMessage) {
     val alignment = if (message.isUser) Alignment.CenterEnd else Alignment.CenterStart
     val bubbleColor = if (message.isUser) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
     val textColor = if (message.isUser) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
-    val shape = if (message.isUser) {
-        RoundedCornerShape(16.dp, 16.dp, 2.dp, 16.dp)
-    } else {
-        RoundedCornerShape(16.dp, 16.dp, 16.dp, 2.dp)
-    }
+    val shape = RoundedCornerShape(12.dp)
 
-    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = alignment) {
+    Box(
+        modifier = Modifier.fillMaxWidth(), 
+        contentAlignment = alignment
+    ) {
         Surface(
             color = bubbleColor,
             shape = shape,
-            tonalElevation = 1.dp
+            tonalElevation = 1.dp,
+            modifier = Modifier.fillMaxWidth(0.85f)
         ) {
             Text(
                 text = message.text,
                 color = textColor,
                 modifier = Modifier.padding(12.dp),
-                style = MaterialTheme.typography.bodyLarge
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp
+                )
             )
         }
     }

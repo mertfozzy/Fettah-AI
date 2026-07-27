@@ -1,0 +1,5 @@
+- [x] Update `proguard-rules.pro` (actually `rules.keep`) with library-specific rules
+- [x] Enable minification in `app/build.gradle.kts`
+- [x] Add safety check for `GROQ_API_KEY` in `ChatRepository.kt`
+- [x] Verify `AndroidManifest.xml`
+- [x] Run `assembleRelease` to verify build
