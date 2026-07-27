@@ -42,18 +42,18 @@ fun DuasScreen() {
     val clipboardManager = LocalClipboardManager.current
 
     val dailyDuas = listOf(
-        DuaItem("Morning Remembrance", "Daily", "اللّهُـمَّ بِكَ أَصْـبَحْنا وَبِكَ أَمْسَـينا", "Allahumma bika asbahna wa bika amsayna", "O Allah, by Your leave we have reached the morning and by Your leave we have reached the evening."),
-        DuaItem("Before Sleeping", "Daily", "بِاسْمِكَ اللّهُمَّ أَمُوتُ وَأَحْيَا", "Bismika Allahumma amutu wa ahya", "In Your name, O Allah, I die and I live."),
-        DuaItem("Upon Waking Up", "Daily", "الْحَمْدُ للهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ", "Alhamdu lillahil-ladhi ahyana ba'da ma amatana wa ilayhin-nushur", "Praise is to Allah Who gives us life after He has caused us to die and to Him is the return.")
+        DuaItem("Sabah Zikri", "Günlük", "اللّهُـمَّ بِكَ أَصْـبَحْنا وَبِكَ أَمْسَـينا", "Allahümme bike asbahna ve bike emseyna", "Allah'ım, Senin yardımınla sabaha erdik ve Senin yardımınla akşama erdik."),
+        DuaItem("Uyumadan Önce", "Günlük", "بِاسْمِكَ اللّهُمَّ أَمُوتُ وَأَحْيَا", "Bismikellahümme emütü ve ahya", "Senin adınla ey Allah'ım, ölür ve dirilirim (uyur ve uyanırım)."),
+        DuaItem("Uyanınca", "Günlük", "الْحَمْدُ للهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ", "Elhamdü lillahillezi ahyana ba'de ma ematena ve ileyhin-nuşür", "Bizi öldürdükten sonra dirilten Allah'a hamdolsun. Dönüş ancak O'nadır.")
     )
 
     val prayerDuas = listOf(
-        DuaItem("Entering the Mosque", "Prayer", "اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ", "Allahumma-ftah li abwaba rahmatik", "O Allah, open the doors of Your mercy for me."),
-        DuaItem("Leaving the Mosque", "Prayer", "اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ", "Allahumma inni as'aluka min fadlik", "O Allah, I ask You from Your favor.")
+        DuaItem("Camiye Girerken", "Namaz", "اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ", "Allahümme-ftah lî ebvabe rahmetik", "Allah'ım, bana rahmet kapılarını aç."),
+        DuaItem("Camiden Çıkarken", "Namaz", "اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ", "Allahümme innî es'elüke min fadlik", "Allah'ım, Senin lütfundan isterim.")
     )
 
     val healingDuas = listOf(
-        DuaItem("For the Sick", "Healing", "أَذْهِبِ الْبَأْسَ رَبَّ النَّاسِ وَاشْفِ أَنْتَ الشَّافِي", "Adhibil-ba'sa Rabbin-nas washfi Antash-Shafi", "Take away the disease, O the Lord of the people! Cure him as You are the One Who cures.")
+        DuaItem("Şifa Duası", "Şifa", "أذْهِبِ الْبَأْسَ رَبَّ النَّاسِ وَاشْفِ أَنْتَ الشَّافِي", "Ezhibil-be'se Rabben-nâsi veşfi enteş-Şâfî", "Ey insanların Rabbi! Acıyı gider, şifa ver, Şafi olan ancak Sensin.")
     )
 
     Column(
@@ -62,19 +62,20 @@ fun DuasScreen() {
             .background(MaterialTheme.colorScheme.background)
     ) {
         Text(
-            text = "Supplications",
-            style = MaterialTheme.typography.displayMedium,
+            text = "Dualar ve Zikirler",
+            style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp),
             color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(16.dp)
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
         )
 
         LazyColumn(
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+            contentPadding = PaddingValues(12.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            item { DuaCategorySection("Daily Duas", dailyDuas) { selectedDua = it } }
-            item { DuaCategorySection("Prayer Duas", prayerDuas) { selectedDua = it } }
-            item { DuaCategorySection("Healing Duas", healingDuas) { selectedDua = it } }
+            item { DuaCategorySection("Günlük Dualar", dailyDuas) { selectedDua = it } }
+            item { DuaCategorySection("Namaz Duaları", prayerDuas) { selectedDua = it } }
+            item { DuaCategorySection("Şifa Duaları", healingDuas) { selectedDua = it } }
         }
     }
 
@@ -90,7 +91,7 @@ fun DuasScreen() {
                     type = "text/plain"
                     putExtra(Intent.EXTRA_TEXT, "${dua.title}\n\n${dua.arabicText}\n\n${dua.meaning}")
                 }
-                context.startActivity(Intent.createChooser(intent, "Share Dua"))
+                context.startActivity(Intent.createChooser(intent, "Duayı Paylaş"))
             }
         )
     }
@@ -101,14 +102,14 @@ fun DuaCategorySection(title: String, items: List<DuaItem>, onItemClick: (DuaIte
     Column {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp),
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(bottom = 12.dp)
+            modifier = Modifier.padding(bottom = 8.dp, start = 4.dp)
         )
         items.forEach { dua ->
             DuaCard(dua) { onItemClick(dua) }
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(6.dp))
         }
     }
 }
@@ -120,12 +121,12 @@ fun DuaCard(dua: DuaItem, onClick: () -> Unit) {
             .fillMaxWidth()
             .clickable { onClick() },
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(12.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Row(
             modifier = Modifier
-                .padding(16.dp)
+                .padding(12.dp)
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
@@ -133,12 +134,12 @@ fun DuaCard(dua: DuaItem, onClick: () -> Unit) {
             Column {
                 Text(
                     text = dua.title,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 14.sp),
                     fontWeight = FontWeight.Bold
                 )
                 Text(
                     text = dua.category,
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -146,7 +147,7 @@ fun DuaCard(dua: DuaItem, onClick: () -> Unit) {
                 imageVector = Icons.Default.Favorite,
                 contentDescription = null,
                 tint = WarmGold.copy(alpha = 0.3f),
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(20.dp)
             )
         }
     }
@@ -156,87 +157,87 @@ fun DuaCard(dua: DuaItem, onClick: () -> Unit) {
 fun DuaDetailDialog(dua: DuaItem, onDismiss: () -> Unit, onCopy: () -> Unit, onShare: () -> Unit) {
     Dialog(onDismissRequest = onDismiss) {
         Surface(
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(20.dp),
             color = MaterialTheme.colorScheme.surface,
             modifier = Modifier
                 .fillMaxWidth()
-                .fillMaxHeight(0.7f)
+                .fillMaxHeight(0.75f)
         ) {
-            Column(modifier = Modifier.padding(24.dp)) {
+            Column(modifier = Modifier.padding(16.dp)) {
                 Text(
                     text = dua.title,
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp),
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.fillMaxWidth(),
                     textAlign = TextAlign.Center
                 )
                 
-                Spacer(modifier = Modifier.height(16.dp))
-                HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(12.dp))
+                HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 LazyColumn(modifier = Modifier.weight(1f)) {
                     item {
                         Text(
                             text = dua.arabicText,
-                            style = MaterialTheme.typography.headlineMedium.copy(lineHeight = 42.sp),
+                            style = MaterialTheme.typography.headlineSmall.copy(fontSize = 22.sp, lineHeight = 38.sp),
                             modifier = Modifier.fillMaxWidth(),
                             textAlign = TextAlign.Center
                         )
-                        Spacer(modifier = Modifier.height(20.dp))
+                        Spacer(modifier = Modifier.height(16.dp))
                         Text(
-                            text = "Pronunciation:",
-                            style = MaterialTheme.typography.labelLarge,
+                            text = "Okunuşu:",
+                            style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
                             color = WarmGold
                         )
                         Text(
                             text = dua.pronunciation,
-                            style = MaterialTheme.typography.bodyLarge,
+                            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 14.sp),
                             fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
                         )
-                        Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(12.dp))
                         Text(
-                            text = "Meaning:",
-                            style = MaterialTheme.typography.labelLarge,
+                            text = "Anlamı:",
+                            style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
                             color = WarmGold
                         )
                         Text(
                             text = dua.meaning,
-                            style = MaterialTheme.typography.bodyLarge
+                            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 14.sp)
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(16.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     OutlinedButton(
                         onClick = onCopy,
                         modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(12.dp)
+                        shape = RoundedCornerShape(10.dp)
                     ) {
-                        Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Copy")
+                        Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Kopyala", fontSize = 12.sp)
                     }
                     Button(
                         onClick = onShare,
                         modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(12.dp)
+                        shape = RoundedCornerShape(10.dp)
                     ) {
-                        Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Share")
+                        Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Paylaş", fontSize = 12.sp)
                     }
                 }
                 TextButton(
                     onClick = onDismiss,
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
                 ) {
-                    Text("Close")
+                    Text("Kapat")
                 }
             }
         }

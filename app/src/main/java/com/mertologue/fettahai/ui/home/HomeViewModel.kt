@@ -1,18 +1,22 @@
 package com.mertologue.fettahai.ui.home
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.mertologue.fettahai.data.model.PrayerData
 import com.mertologue.fettahai.data.repository.DailyContentRepository
 import com.mertologue.fettahai.data.repository.DailyDua
 import com.mertologue.fettahai.data.repository.DailyHadith
 import com.mertologue.fettahai.data.repository.DailyVerse
+import com.mertologue.fettahai.data.repository.PreferenceManager
 import com.mertologue.fettahai.data.repository.PrayerTimesRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalTime
 import java.time.temporal.ChronoUnit
@@ -23,8 +27,9 @@ sealed class HomeUiState {
     data class Error(val message: String) : HomeUiState()
 }
 
-class HomeViewModel : ViewModel() {
+class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = PrayerTimesRepository()
+    private val preferenceManager = PreferenceManager(application)
 
     private val _uiState = MutableStateFlow<HomeUiState>(HomeUiState.Loading)
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
@@ -44,6 +49,12 @@ class HomeViewModel : ViewModel() {
     private val _dailyDua = MutableStateFlow(DailyContentRepository.getDailyDua())
     val dailyDua: StateFlow<DailyDua> = _dailyDua.asStateFlow()
 
+    val userName: StateFlow<String?> = preferenceManager.userName.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = null
+    )
+
     private var countdownJob: Job? = null
 
     init {
@@ -53,11 +64,12 @@ class HomeViewModel : ViewModel() {
     private fun fetchPrayerTimes() {
         viewModelScope.launch {
             try {
-                val response = repository.getPrayerTimes("London", "UK") // Changed to London for English default
+                // Using Istanbul/Turkey as a default for localization
+                val response = repository.getPrayerTimes("Istanbul", "Turkey") 
                 _uiState.value = HomeUiState.Success(response.data)
                 startCountdown(response.data.timings)
             } catch (e: Exception) {
-                _uiState.value = HomeUiState.Error("Could not fetch prayer times.")
+                _uiState.value = HomeUiState.Error("Namaz vakitleri alınamadı.")
             }
         }
     }
@@ -68,12 +80,12 @@ class HomeViewModel : ViewModel() {
             while (true) {
                 val now = LocalTime.now()
                 val prayerTimes = listOf(
-                    "Fajr" to timings.imsak,
-                    "Sunrise" to timings.gunes,
-                    "Dhuhr" to timings.ogle,
-                    "Asr" to timings.ikindi,
-                    "Maghrib" to timings.aksam,
-                    "Isha" to timings.yatsi
+                    "İmsak" to timings.imsak,
+                    "Güneş" to timings.gunes,
+                    "Öğle" to timings.ogle,
+                    "İkindi" to timings.ikindi,
+                    "Akşam" to timings.aksam,
+                    "Yatsı" to timings.yatsi
                 )
 
                 val next = prayerTimes.firstOrNull { 

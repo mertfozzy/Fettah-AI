@@ -40,6 +40,7 @@ fun HomeScreen(
     val countdown by viewModel.countdown.collectAsState()
     val nextPrayer by viewModel.nextPrayer.collectAsState()
     val dailyVerse by viewModel.dailyVerse.collectAsState()
+    val userName by viewModel.userName.collectAsState()
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -56,7 +57,8 @@ fun HomeScreen(
                     data = state.data,
                     countdown = countdown,
                     nextPrayer = nextPrayer,
-                    dailyVerse = dailyVerse
+                    dailyVerse = dailyVerse,
+                    userName = userName
                 )
             }
             is HomeUiState.Error -> {
@@ -73,15 +75,16 @@ fun HomeContent(
     data: com.mertologue.fettahai.data.model.PrayerData,
     countdown: String,
     nextPrayer: String,
-    dailyVerse: DailyVerse
+    dailyVerse: DailyVerse,
+    userName: String?
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp)
+        contentPadding = PaddingValues(12.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
-            HeaderSection()
+            HeaderSection(userName)
         }
         item {
             FeaturedNextPrayerCard(nextPrayer, countdown)
@@ -96,7 +99,7 @@ fun HomeContent(
 }
 
 @Composable
-fun HeaderSection() {
+fun HeaderSection(userName: String?) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -104,48 +107,50 @@ fun HeaderSection() {
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = {}) {
-                Icon(Icons.Default.Menu, contentDescription = "Menu", tint = MaterialTheme.colorScheme.primary)
+                Icon(Icons.Default.Menu, contentDescription = "Menü", tint = MaterialTheme.colorScheme.primary)
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    text = "Assalamu Alaikum",
-                    style = MaterialTheme.typography.labelLarge,
+                    text = "Selamün Aleyküm",
+                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Text(
-                    text = "Mert",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
-                )
+                if (!userName.isNullOrBlank()) {
+                    Text(
+                        text = userName,
+                        style = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp),
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
             IconButton(onClick = {}) {
-                Icon(Icons.Default.Settings, contentDescription = "Settings", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(Icons.Default.Settings, contentDescription = "Ayarlar", tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(12.dp))
         
         Surface(
             color = MaterialTheme.colorScheme.surface,
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(16.dp),
             shadowElevation = 1.dp
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Default.Star, contentDescription = null, tint = WarmGold, modifier = Modifier.size(16.dp))
-                Spacer(modifier = Modifier.width(8.dp))
+                Icon(Icons.Default.Star, contentDescription = null, tint = WarmGold, modifier = Modifier.size(14.dp))
+                Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "Dhū al-Hijjah 12, 1445 AH",
-                    style = MaterialTheme.typography.labelLarge,
+                    text = "12 Zilhicce 1445",
+                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
                     fontWeight = FontWeight.Medium
                 )
             }
         }
         Text(
-            text = "Tuesday, May 20, 2025",
-            style = MaterialTheme.typography.labelSmall,
+            text = "Salı, 20 Mayıs 2025",
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp)
         )
@@ -157,29 +162,29 @@ fun FeaturedNextPrayerCard(nextPrayer: String, countdown: String) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .height(180.dp),
-        shape = RoundedCornerShape(24.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+            .height(160.dp),
+        shape = RoundedCornerShape(20.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(Brush.verticalGradient(listOf(EmeraldStart, EmeraldEnd)))
-                .padding(24.dp)
+                .padding(20.dp)
         ) {
             Column(modifier = Modifier.align(Alignment.CenterStart)) {
-                Text(text = "Next Prayer", color = Color.White.copy(alpha = 0.8f), style = MaterialTheme.typography.labelLarge)
-                Text(text = nextPrayer, color = Color.White, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(text = countdown, color = Color.White, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
-                Text(text = "Remaining", color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall)
+                Text(text = "Sıradaki Vakit", color = Color.White.copy(alpha = 0.8f), style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp))
+                Text(text = nextPrayer, color = Color.White, style = MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp), fontWeight = FontWeight.Bold)
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(text = countdown, color = Color.White, style = MaterialTheme.typography.headlineLarge.copy(fontSize = 32.sp), fontWeight = FontWeight.Bold)
+                Text(text = "Kaldı", color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp))
             }
             
             MosqueDomeGraphic(
                 modifier = Modifier
-                    .size(120.dp)
+                    .size(100.dp)
                     .align(Alignment.BottomEnd)
-                    .offset(x = 10.dp, y = 10.dp)
+                    .offset(x = 8.dp, y = 8.dp)
             )
         }
     }
@@ -210,25 +215,25 @@ fun MosqueDomeGraphic(modifier: Modifier = Modifier) {
 fun MiddleSection(timings: com.mertologue.fettahai.data.model.Timings, nextPrayer: String) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(16.dp)
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Card(
             modifier = Modifier.weight(1.1f),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(16.dp),
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
         ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(text = "Prayer Times", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                Spacer(modifier = Modifier.height(12.dp))
+            Column(modifier = Modifier.padding(12.dp)) {
+                Text(text = "Namaz Vakitleri", style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp), fontWeight = FontWeight.Bold)
+                Spacer(modifier = Modifier.height(8.dp))
                 
                 val times = listOf(
-                    "Fajr" to timings.imsak,
-                    "Sunrise" to timings.gunes,
-                    "Dhuhr" to timings.ogle,
-                    "Asr" to timings.ikindi,
-                    "Maghrib" to timings.aksam,
-                    "Isha" to timings.yatsi
+                    "İmsak" to timings.imsak,
+                    "Güneş" to timings.gunes,
+                    "Öğle" to timings.ogle,
+                    "İkindi" to timings.ikindi,
+                    "Akşam" to timings.aksam,
+                    "Yatsı" to timings.yatsi
                 )
                 
                 times.forEach { (name, time) ->
@@ -236,17 +241,17 @@ fun MiddleSection(timings: com.mertologue.fettahai.data.model.Timings, nextPraye
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(if (isActive) WarmGold.copy(alpha = 0.1f) else Color.Transparent, RoundedCornerShape(8.dp))
+                            .background(if (isActive) WarmGold.copy(alpha = 0.1f) else Color.Transparent, RoundedCornerShape(6.dp))
                             .padding(vertical = 4.dp, horizontal = 4.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Notifications, contentDescription = null, tint = if (isActive) WarmGold else MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(text = name, style = MaterialTheme.typography.bodySmall, fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal)
+                            Icon(Icons.Default.Notifications, contentDescription = null, tint = if (isActive) WarmGold else MaterialTheme.colorScheme.primary, modifier = Modifier.size(12.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(text = name, style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp), fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal)
                         }
-                        Text(text = time, style = MaterialTheme.typography.bodySmall, fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal)
+                        Text(text = time, style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp), fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal)
                     }
                 }
             }
@@ -255,24 +260,26 @@ fun MiddleSection(timings: com.mertologue.fettahai.data.model.Timings, nextPraye
         Card(
             modifier = Modifier.weight(0.9f),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(16.dp),
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
         ) {
             Column(
-                modifier = Modifier.padding(16.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(text = "Qibla Direction", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                Spacer(modifier = Modifier.height(16.dp))
+                Text(text = "Kıble Yönü", style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp), fontWeight = FontWeight.Bold)
+                Spacer(modifier = Modifier.height(12.dp))
                 
-                Box(contentAlignment = Alignment.Center, modifier = Modifier.size(100.dp)) {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.size(80.dp)) {
                     val dialColor = MaterialTheme.colorScheme.surfaceVariant
                     val markerColor = WarmGold
                     Canvas(modifier = Modifier.fillMaxSize()) {
-                        drawCircle(color = dialColor, radius = size.minDimension / 2, style = Stroke(2.dp.toPx()))
+                        drawCircle(color = dialColor, radius = size.minDimension / 2, style = Stroke(1.5.dp.toPx()))
                         for (i in 0 until 4) {
                             drawRotate(i * 90f) {
-                                drawLine(color = markerColor, start = androidx.compose.ui.geometry.Offset(size.width/2, 0f), end = androidx.compose.ui.geometry.Offset(size.width/2, 10f), strokeWidth = 2.dp.toPx())
+                                drawLine(color = markerColor, start = androidx.compose.ui.geometry.Offset(size.width/2, 0f), end = androidx.compose.ui.geometry.Offset(size.width/2, 8f), strokeWidth = 1.5.dp.toPx())
                             }
                         }
                     }
@@ -280,12 +287,12 @@ fun MiddleSection(timings: com.mertologue.fettahai.data.model.Timings, nextPraye
                         imageVector = Icons.Default.Navigation,
                         contentDescription = null,
                         tint = EmeraldStart,
-                        modifier = Modifier.size(40.dp).rotate(142f)
+                        modifier = Modifier.size(32.dp).rotate(142f)
                     )
                 }
                 
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(text = "142° SE", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(text = "142° GD", style = MaterialTheme.typography.titleMedium.copy(fontSize = 14.sp), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -296,37 +303,37 @@ fun DailyVerseCard(dailyVerse: DailyVerse) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Box(modifier = Modifier.padding(24.dp)) {
+        Box(modifier = Modifier.padding(16.dp)) {
             Icon(
                 imageVector = Icons.Default.MenuBook,
                 contentDescription = null,
                 tint = WarmGold,
-                modifier = Modifier.size(24.dp).align(Alignment.TopEnd)
+                modifier = Modifier.size(20.dp).align(Alignment.TopEnd)
             )
             
             Column {
-                Text(text = "Daily Verse", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                Spacer(modifier = Modifier.height(16.dp))
+                Text(text = "Günün Ayeti", style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp), fontWeight = FontWeight.Bold)
+                Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     text = dailyVerse.arabic,
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp),
                     modifier = Modifier.fillMaxWidth(),
                     textAlign = TextAlign.Center
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     text = dailyVerse.translation,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = dailyVerse.reference,
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.fillMaxWidth(),
                     textAlign = TextAlign.Center

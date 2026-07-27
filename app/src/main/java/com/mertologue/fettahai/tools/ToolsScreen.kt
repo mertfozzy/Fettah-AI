@@ -42,15 +42,16 @@ fun ToolsScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp)
+        contentPadding = PaddingValues(12.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
             Text(
-                text = "Islamic Tools",
-                style = MaterialTheme.typography.displayMedium,
+                text = "İslami Araçlar",
+                style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp),
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(vertical = 12.dp)
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
             )
         }
 
@@ -94,39 +95,42 @@ fun TraditionalQiblaCompass(heading: Float, qiblaAngle: Float) {
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
-            modifier = Modifier.padding(20.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "Qibla Compass",
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.primary
+                text = "Kıble Pusulası",
+                style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp),
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Bold
             )
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(260.dp)) {
-                Canvas(modifier = Modifier.size(240.dp)) {
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(200.dp)) {
+                Canvas(modifier = Modifier.size(180.dp)) {
                     val radius = size.minDimension / 2
                     rotate(rotation) {
                         drawCircle(
                             color = compassColor,
                             radius = radius,
-                            style = Stroke(6.dp.toPx())
+                            style = Stroke(4.dp.toPx())
                         )
 
                         for (i in 0 until 360 step(30)) {
                             val angleRad = Math.toRadians(i.toDouble())
-                            val length = if (i % 90 == 0) 15.dp.toPx() else 8.dp.toPx()
-                            val startX = center.x + (radius - length - 10.dp.toPx()) * Math.sin(angleRad).toFloat()
-                            val startY = center.y - (radius - length - 10.dp.toPx()) * Math.cos(angleRad).toFloat()
-                            val endX = center.x + (radius - 10.dp.toPx()) * Math.sin(angleRad).toFloat()
-                            val endY = center.y - (radius - 10.dp.toPx()) * Math.cos(angleRad).toFloat()
+                            val length = if (i % 90 == 0) 10.dp.toPx() else 6.dp.toPx()
+                            val startX = center.x + (radius - length - 8.dp.toPx()) * Math.sin(angleRad).toFloat()
+                            val startY = center.y - (radius - length - 8.dp.toPx()) * Math.cos(angleRad).toFloat()
+                            val endX = center.x + (radius - 8.dp.toPx()) * Math.sin(angleRad).toFloat()
+                            val endY = center.y - (radius - 8.dp.toPx()) * Math.cos(angleRad).toFloat()
                             
                             drawLine(
                                 color = compassColor.copy(alpha = 0.5f),
                                 start = androidx.compose.ui.geometry.Offset(startX, startY),
                                 end = androidx.compose.ui.geometry.Offset(endX, endY),
-                                strokeWidth = 3.dp.toPx()
+                                strokeWidth = 2.dp.toPx()
                             )
                         }
                     }
@@ -138,26 +142,26 @@ fun TraditionalQiblaCompass(heading: Float, qiblaAngle: Float) {
                 ) {
                     Icon(
                         imageVector = Icons.Default.Mosque,
-                        contentDescription = "Qibla",
+                        contentDescription = "Kıble",
                         tint = WarmGold,
-                        modifier = Modifier.size(56.dp)
+                        modifier = Modifier.size(40.dp)
                     )
-                    Spacer(modifier = Modifier.height(160.dp))
+                    Spacer(modifier = Modifier.height(120.dp))
                 }
 
                 Icon(
                     imageVector = Icons.Default.Navigation,
                     contentDescription = null,
                     tint = if (isAligned) Color(0xFF2E7D32) else Color.Red,
-                    modifier = Modifier.size(40.dp)
+                    modifier = Modifier.size(32.dp)
                 )
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = if (isAligned) "Facing Qibla" else "Adjust Direction",
+                text = if (isAligned) "Kıbleye Yöneldiniz" else "Yönünüzü Ayarlayın",
                 color = if (isAligned) Color(0xFF2E7D32) else MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.headlineSmall,
+                style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp),
                 fontWeight = FontWeight.Bold
             )
         }
@@ -178,7 +182,9 @@ fun ChunkyZikirmatic(
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
-            modifier = Modifier.padding(24.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(
@@ -187,47 +193,48 @@ fun ChunkyZikirmatic(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Tasbih Counter",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.primary
+                    text = "Zikirmatik",
+                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp),
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold
                 )
                 IconButton(onClick = onReset) {
-                    Icon(Icons.Default.Refresh, contentDescription = "Reset", tint = Color.Red.copy(alpha = 0.7f))
+                    Icon(Icons.Default.Refresh, contentDescription = "Sıfırla", tint = Color.Red.copy(alpha = 0.7f), modifier = Modifier.size(20.dp))
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(100.dp),
+                    .height(80.dp),
                 color = MaterialTheme.colorScheme.primary.copy(alpha = 0.05f),
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(
                         text = count.toString().padStart(4, '0'),
-                        style = MaterialTheme.typography.displayLarge.copy(fontSize = 64.sp),
+                        style = MaterialTheme.typography.displayLarge.copy(fontSize = 48.sp),
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             Button(
                 onClick = onIncrement,
                 modifier = Modifier
-                    .size(180.dp)
+                    .size(140.dp)
                     .clip(CircleShape),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
             ) {
                 Text(
-                    text = "COUNT",
-                    style = MaterialTheme.typography.displayLarge.copy(fontSize = 32.sp),
+                    text = "ZEKİR",
+                    style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp),
                     color = MaterialTheme.colorScheme.onPrimary
                 )
             }
@@ -238,9 +245,9 @@ fun ChunkyZikirmatic(
 @Composable
 fun FridayMessagesSection(context: Context) {
     val messages = listOf(
-        "Jummah Mubarak. May Allah accept your prayers.",
-        "Wishing you a blessed Friday. With peace and prayers.",
-        "May your day be bright and your Friday be blessed."
+        "Hayırlı Cumalar. Allah dualarınızı kabul etsin.",
+        "Mübarek Cuma gününüz kutlu olsun. Huzur ve dua ile.",
+        "Gününüz aydın, Cumanız mübarek olsun."
     )
 
     Card(
@@ -249,38 +256,39 @@ fun FridayMessagesSection(context: Context) {
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Column(modifier = Modifier.padding(20.dp)) {
+        Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                text = "Friday Messages",
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.primary
+                text = "Cuma Mesajları",
+                style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp),
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Bold
             )
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(8.dp))
             messages.forEach { msg ->
                 OutlinedCard(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 6.dp),
+                        .padding(vertical = 4.dp),
                     shape = RoundedCornerShape(12.dp),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceVariant)
                 ) {
                     Row(
-                        modifier = Modifier.padding(14.dp),
+                        modifier = Modifier.padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
                             text = msg,
                             modifier = Modifier.weight(1f),
-                            style = MaterialTheme.typography.bodyLarge
+                            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp)
                         )
                         IconButton(onClick = { 
                             val intent = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
                                 putExtra(Intent.EXTRA_TEXT, msg)
                             }
-                            context.startActivity(Intent.createChooser(intent, "Share Friday Message"))
-                        }) {
-                            Icon(Icons.Default.Share, contentDescription = "Share", tint = WarmGold)
+                            context.startActivity(Intent.createChooser(intent, "Cuma Mesajı Paylaş"))
+                        }, modifier = Modifier.size(32.dp)) {
+                            Icon(Icons.Default.Share, contentDescription = "Paylaş", tint = WarmGold, modifier = Modifier.size(18.dp))
                         }
                     }
                 }

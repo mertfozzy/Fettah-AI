@@ -19,9 +19,9 @@ sealed class Screen(
     val icon: ImageVector,
     val iconOutlined: ImageVector
 ) {
-    object Home : Screen("home", "Home", Icons.Default.Home, Icons.Outlined.Home)
-    object Quran : Screen("quran", "Quran", Icons.Default.MenuBook, Icons.Outlined.MenuBook)
-    object Qibla : Screen("qibla", "Qibla", Icons.Default.CompassCalibration, Icons.Outlined.CompassCalibration)
-    object Duas : Screen("duas", "Duas", Icons.Default.VolunteerActivism, Icons.Outlined.VolunteerActivism)
-    object Chat : Screen("chat", "AI Chat", Icons.Default.AutoAwesome, Icons.Outlined.AutoAwesome)
+    object Home : Screen("home", "Ana Sayfa", Icons.Default.Home, Icons.Outlined.Home)
+    object Quran : Screen("quran", "Kuran", Icons.Default.MenuBook, Icons.Outlined.MenuBook)
+    object Qibla : Screen("qibla", "Kıble", Icons.Default.CompassCalibration, Icons.Outlined.CompassCalibration)
+    object Duas : Screen("duas", "Dualar", Icons.Default.VolunteerActivism, Icons.Outlined.VolunteerActivism)
+    object Chat : Screen("chat", "Fettah AI", Icons.Default.AutoAwesome, Icons.Outlined.AutoAwesome)
 }

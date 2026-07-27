@@ -9,33 +9,33 @@ data class DailyDua(val text: String, val reference: String = "")
 object DailyContentRepository {
 
     private val verses = listOf(
-        DailyVerse("فَإِنَّ مَعَ الْعُسْرِ يُسْرًا", "Indeed, with hardship [will be] ease.", "Surah Al-Inshirah, 5"),
-        DailyVerse("وَقُل رَّبِّ زِدْنِي عِلْمًا", "And say, 'My Lord, increase me in knowledge.'", "Surah Taha, 114"),
-        DailyVerse("إِنَّ اللَّهَ مَعَ الصَّابِرِينَ", "Indeed, Allah is with the patient.", "Surah Al-Baqarah, 153"),
-        DailyVerse("وَتَوَكَّلْ عَلَى اللَّهِ", "And rely upon Allah.", "Surah Al-Ahzab, 3"),
-        DailyVerse("ادْعُونِي أَسْتَجِبْ لَكُمْ", "Call upon Me; I will respond to you.", "Surah Ghafir, 60"),
-        DailyVerse("لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ", "Do not despair of the mercy of Allah.", "Surah Az-Zumar, 53"),
-        DailyVerse("رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً", "Our Lord, give us in this world [that which is] good.", "Surah Al-Baqarah, 201"),
-        DailyVerse("وَاعْبُدْ رَبَّكَ حَتَّىٰ يَأْتِيَكَ الْيَقِينُ", "And worship your Lord until there comes to you the certainty (death).", "Surah Al-Hijr, 99"),
-        DailyVerse("فَاذْكُرُونِي أَذْكُرْكُمْ", "So remember Me; I will remember you.", "Surah Al-Baqarah, 152")
+        DailyVerse("فَإِنَّ مَعَ الْعُسْرِ يُسْرًا", "Şüphesiz her güçlükle beraber bir kolaylık vardır.", "İnşirah Suresi, 5"),
+        DailyVerse("وَقُل رَّبِّ زِدْنِي عِلْمًا", "De ki: 'Rabbim, ilmimi artır.'", "Taha Suresi, 114"),
+        DailyVerse("إِنَّ اللَّهَ مَعَ الصَّابِرِينَ", "Şüphesiz Allah sabredenlerle beraberdir.", "Bakara Suresi, 153"),
+        DailyVerse("وَتَوَكَّلْ عَلَى اللَّهِ", "Allah'a tevekkül et.", "Ahzab Suresi, 3"),
+        DailyVerse("ادْعُونِي أَسْتَجِبْ لَكُمْ", "Bana dua edin, size icabet edeyim.", "Mü'min Suresi, 60"),
+        DailyVerse("لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ", "Allah'ın rahmetinden ümidinizi kesmeyin.", "Zümer Suresi, 53"),
+        DailyVerse("رَبَّنَا آتِنَا فِي الدُّنْİYA حَسَنَةً", "Rabbimiz, bize dünyada da iyilik ver.", "Bakara Suresi, 201"),
+        DailyVerse("وَاعْبُدْ رَبَّكَ حَتَّىٰ يَأْتِيَكَ الْيَقِينُ", "Sana ölüm gelinceye kadar Rabbine ibadet et.", "Hicr Suresi, 99"),
+        DailyVerse("فَاذْكُرُونِي أَذْكُرْكُمْ", "Siz Beni anın, Ben de sizi anayım.", "Bakara Suresi, 152")
     )
 
     private val hadiths = listOf(
-        DailyHadith("Actions are by intentions.", "Bukhari, Muslim"),
-        DailyHadith("He is not a believer whose stomach is filled while his neighbor goes hungry.", "Hakim"),
-        DailyHadith("The best among you are those who learn the Qur'an and teach it.", "Bukhari"),
-        DailyHadith("Purity is half of faith.", "Muslim"),
-        DailyHadith("A Muslim is one from whose tongue and hand other Muslims are safe.", "Bukhari, Muslim"),
-        DailyHadith("Make things easy and do not make them difficult, cheer people up and do not become repulsive.", "Bukhari"),
-        DailyHadith("Dua is the essence of worship.", "Tirmidhi")
+        DailyHadith("Ameller niyetlere göredir.", "Buhari, Müslim"),
+        DailyHadith("Komşusu açken tok yatan bizden değildir.", "Hâkim"),
+        DailyHadith("Sizin en hayırlınız, Kur'an'ı öğrenen ve öğreteninizdir.", "Buhari"),
+        DailyHadith("Temizlik imanın yarısıdır.", "Müslim"),
+        DailyHadith("Müslüman, elinden ve dilinden diğer Müslümanların emin olduğu kimsedir.", "Buhari, Müslim"),
+        DailyHadith("Kolaylaştırınız, zorlaştırmayınız; müjdeleyiniz, nefret ettirmeyiniz.", "Buhari"),
+        DailyHadith("Dua, ibadetin özüdür.", "Tirmizi")
     )
 
     private val duas = listOf(
-        DailyDua("O Allah! Give us goodness in this world and goodness in the hereafter.", "From Qur'an"),
-        DailyDua("My Lord! Expand for me my breast [with assurance] and ease for me my task.", "From Qur'an"),
-        DailyDua("O Allah! I seek refuge in You from knowledge which does not benefit.", "From Hadith"),
-        DailyDua("O Allah! Keep my heart firm upon Your religion.", "From Hadith"),
-        DailyDua("O Allah! Forgive me and have mercy on me.", "From Hadith")
+        DailyDua("Allah'ım! Bize dünyada iyilik, ahirette de iyilik ver.", "Kur'an'dan"),
+        DailyDua("Rabbim! Göğsümü genişlet, işimi kolaylaştır.", "Kur'an'dan"),
+        DailyDua("Allah'ım! Faydasız ilimden Sana sığınırım.", "Hadis'ten"),
+        DailyDua("Allah'ım! Kalbimi dinin üzere sabit kıl.", "Hadis'ten"),
+        DailyDua("Allah'ım! Beni bağışla ve bana merhamet et.", "Hadis'ten")
     )
 
     fun getDailyVerse(): DailyVerse {

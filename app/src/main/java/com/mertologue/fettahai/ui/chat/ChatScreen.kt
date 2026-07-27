@@ -47,16 +47,13 @@ fun ChatScreen(viewModel: ChatViewModel = viewModel()) {
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .imePadding() // Only IME padding here as requested
     ) {
         // Header
         Text(
             text = "Manevi Rehber",
-            style = MaterialTheme.typography.titleLarge.copy(
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold
-            ),
+            style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp),
             color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
         )
 
@@ -97,8 +94,8 @@ fun ChatScreen(viewModel: ChatViewModel = viewModel()) {
                 .weight(1f)
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp),
-            contentPadding = PaddingValues(vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            contentPadding = PaddingValues(vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             items(messages) { message ->
                 ChatBubble(message)
@@ -127,7 +124,7 @@ fun ChatScreen(viewModel: ChatViewModel = viewModel()) {
                     onValueChange = { inputText = it },
                     placeholder = { 
                         Text(
-                            "Nasıl hissediyorsun?",
+                            "Mesajınızı yazın...",
                             fontSize = 14.sp
                         ) 
                     },
@@ -165,6 +162,8 @@ fun ChatScreen(viewModel: ChatViewModel = viewModel()) {
                 }
             }
         }
+        // Fix for keyboard gap: Only add padding if keyboard is taller than navigation bar
+        Spacer(Modifier.windowInsetsPadding(WindowInsets.ime.exclude(WindowInsets.navigationBars)))
     }
 }
 
@@ -177,7 +176,7 @@ fun TypingIndicator() {
             tonalElevation = 1.dp
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
@@ -185,10 +184,10 @@ fun TypingIndicator() {
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                     color = MaterialTheme.colorScheme.primary
                 )
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(6.dp))
                 CircularProgressIndicator(
                     modifier = Modifier.size(10.dp),
-                    strokeWidth = 2.dp,
+                    strokeWidth = 1.5.dp,
                     color = MaterialTheme.colorScheme.primary
                 )
             }
@@ -216,7 +215,7 @@ fun ChatBubble(message: ChatMessage) {
             Text(
                 text = message.text,
                 color = textColor,
-                modifier = Modifier.padding(12.dp),
+                modifier = Modifier.padding(10.dp),
                 style = MaterialTheme.typography.bodyLarge.copy(
                     fontSize = 14.sp,
                     lineHeight = 20.sp

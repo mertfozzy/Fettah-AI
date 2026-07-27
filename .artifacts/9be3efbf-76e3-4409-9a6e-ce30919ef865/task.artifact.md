@@ -1,5 +1,9 @@
-- [x] Update `proguard-rules.pro` (actually `rules.keep`) with library-specific rules
-- [x] Enable minification in `app/build.gradle.kts`
-- [x] Add safety check for `GROQ_API_KEY` in `ChatRepository.kt`
-- [x] Verify `AndroidManifest.xml`
-- [x] Run `assembleRelease` to verify build
+- [x] Create `PreferenceManager.kt` for user settings
+- [x] Localize Navigation (`Screen.kt`)
+- [x] Update `HomeViewModel.kt` (Dynamic greeting + Localization)
+- [x] Overhaul `HomeScreen.kt` (Scaling + Turkish)
+- [x] Overhaul `QuranScreen.kt` (Scaling + Turkish)
+- [x] Overhaul `ToolsScreen.kt` (Scaling + Turkish)
+- [x] Overhaul `DuasScreen.kt` (Scaling + Turkish)
+- [x] Refine `ChatScreen.kt` (Keyboard fix + Scaling + Turkish)
+- [x] Verify build and deploy
