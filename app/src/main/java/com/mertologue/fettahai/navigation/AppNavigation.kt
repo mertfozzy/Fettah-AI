@@ -13,6 +13,7 @@ import com.mertologue.fettahai.ui.home.HomeScreen
 import com.mertologue.fettahai.tools.ToolsScreen
 import com.mertologue.fettahai.ui.quran.QuranScreen
 import com.mertologue.fettahai.ui.duas.DuasScreen
+import com.mertologue.fettahai.ui.chat.ChatScreen
 
 @Composable
 fun AppNavigation(navController: NavHostController, modifier: Modifier = Modifier) {
@@ -33,15 +34,8 @@ fun AppNavigation(navController: NavHostController, modifier: Modifier = Modifie
         composable(Screen.Duas.route) {
             DuasScreen()
         }
-        composable(Screen.Profile.route) {
-            PlaceholderScreen("Profile Screen")
+        composable(Screen.Chat.route) {
+            ChatScreen()
         }
-    }
-}
-
-@Composable
-fun PlaceholderScreen(name: String) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(text = name)
     }
 }

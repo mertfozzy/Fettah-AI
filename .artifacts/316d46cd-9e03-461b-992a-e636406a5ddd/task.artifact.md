@@ -1,17 +1,19 @@
-# Refinement & Language Unification Task List
+# Functional Enhancements & AI Chat Task List
 
-- `[x]` 1. App Icon Update
-    - `[x]` Update `ic_launcher_foreground.png`
-    - `[x]` Update `ic_launcher_background.xml`
-- `[x]` 2. Language Unification (English Only)
-    - `[x]` Update `DailyContentRepository.kt` (English verses/hadiths/duas)
-    - `[x]` Update `HomeViewModel.kt` (English error messages)
-    - `[x]` Update `ToolsViewModel.kt` (English quiz/mosques/labels)
-    - `[x]` Update `HomeScreen.kt` (English UI strings)
-    - `[x]` Update `ToolsScreen.kt` (English UI strings)
-- `[x]` 3. New Screen Implementations
-    - `[x]` Implement `QuranScreen.kt`
-    - `[x]` Implement `DuasScreen.kt`
-    - `[x]` Update `AppNavigation.kt`
-- `[x]` 4. Verification
-    - `[x]` Build and UI check
+- `[x]` 1. Navigation Restructuring
+    - `[x]` Update `Screen.kt` (Replace Profile with Chat)
+    - `[x]` Update `MainActivity.kt` (Update Bottom Nav)
+    - `[x]` Update `AppNavigation.kt` (Add Chat route, remove Profile)
+- `[x]` 2. Quran Tab Expansion
+    - `[x]` Implement `Surah` model and data list
+    - `[x]` Implement clickable list and detail dialog in `QuranScreen.kt`
+- `[x]` 3. Sharing Features
+    - `[x]` Implement share logic in `ToolsScreen.kt` for Friday Messages
+- `[x]` 4. Duas Tab Transformation
+    - `[x]` Implement categorized `Dua` model and data
+    - `[x]` Implement interactive cards and detail dialog in `DuasScreen.kt`
+- `[x]` 5. AI Chat Implementation
+    - `[x]` Create `ChatScreen.kt` with emotion chips and bubble UI
+    - `[x]` Implement mock response logic
+- `[x]` 6. Verification
+    - `[x]` Full build and functional manual test

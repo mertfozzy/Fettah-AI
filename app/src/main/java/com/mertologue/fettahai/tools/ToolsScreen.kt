@@ -1,5 +1,7 @@
 package com.mertologue.fettahai.tools
 
+import android.content.Context
+import android.content.Intent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
@@ -18,6 +20,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -33,6 +36,7 @@ fun ToolsScreen(
     val qiblaAngle by viewModel.qiblaAngle.collectAsState()
     val zikirCount by viewModel.zikirCount.collectAsState()
     val zikirLimit by viewModel.zikirLimit.collectAsState()
+    val context = LocalContext.current
 
     LazyColumn(
         modifier = Modifier
@@ -64,7 +68,7 @@ fun ToolsScreen(
         }
 
         item {
-            FridayMessagesSection()
+            FridayMessagesSection(context)
         }
     }
 }
@@ -232,7 +236,7 @@ fun ChunkyZikirmatic(
 }
 
 @Composable
-fun FridayMessagesSection() {
+fun FridayMessagesSection(context: Context) {
     val messages = listOf(
         "Jummah Mubarak. May Allah accept your prayers.",
         "Wishing you a blessed Friday. With peace and prayers.",
@@ -269,7 +273,13 @@ fun FridayMessagesSection() {
                             modifier = Modifier.weight(1f),
                             style = MaterialTheme.typography.bodyLarge
                         )
-                        IconButton(onClick = { /* Share logic */ }) {
+                        IconButton(onClick = { 
+                            val intent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_TEXT, msg)
+                            }
+                            context.startActivity(Intent.createChooser(intent, "Share Friday Message"))
+                        }) {
                             Icon(Icons.Default.Share, contentDescription = "Share", tint = WarmGold)
                         }
                     }

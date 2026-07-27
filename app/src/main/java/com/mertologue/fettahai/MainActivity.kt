@@ -51,7 +51,7 @@ fun MainScreen() {
         Screen.Quran,
         Screen.Qibla,
         Screen.Duas,
-        Screen.Profile
+        Screen.Chat
     )
 
     Scaffold(
