@@ -35,3 +35,17 @@
 
 # Android XR and other specific libraries (if any)
 -dontwarn android.window.OnBackInvokedCallback
+
+# WorkManager
+-keep class androidx.work.** { *; }
+-keep class androidx.startup.** { *; }
+-keep class * extends androidx.work.Worker
+-keep class * extends androidx.work.ListenableWorker
+
+# Room (WorkManager internally uses Room)
+-keep class androidx.room.** { *; }
+-keep class * extends androidx.room.RoomDatabase
+-keep class * extends androidx.room.Entity
+-keep class * extends androidx.room.Dao
+-dontwarn androidx.room.**
+

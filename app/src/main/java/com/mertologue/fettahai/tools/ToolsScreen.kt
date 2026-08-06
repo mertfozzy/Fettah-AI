@@ -30,7 +30,8 @@ import kotlin.math.abs
 
 @Composable
 fun ToolsScreen(
-    viewModel: ToolsViewModel = viewModel()
+    viewModel: ToolsViewModel = viewModel(),
+    innerPadding: PaddingValues = PaddingValues()
 ) {
     val heading by viewModel.heading.collectAsState()
     val qiblaAngle by viewModel.qiblaAngle.collectAsState()
@@ -41,7 +42,9 @@ fun ToolsScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding()
+            .padding(bottom = innerPadding.calculateBottomPadding()),
         contentPadding = PaddingValues(12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {

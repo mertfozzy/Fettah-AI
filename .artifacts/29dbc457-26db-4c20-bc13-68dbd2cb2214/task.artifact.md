@@ -1,0 +1,8 @@
+- [x] Update `Screen.kt` with new routes and icons
+- [x] Expand `PreferenceManager.kt` with settings and kaza keys
+- [x] Implement `SettingsScreen.kt`
+- [x] Implement `ReligiousDaysScreen.kt` and `KazaTrackerScreen.kt`
+- [x] Update `AppNavigation.kt` to include new screens
+- [x] Refactor `MainActivity.kt` for `ModalNavigationDrawer` and `TopAppBar` integration
+- [x] Implement `PrayerNotificationManager.kt` and `PrayerNotificationReceiver.kt`
+- [x] Handle permissions and schedule initial alarms

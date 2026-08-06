@@ -25,7 +25,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 data class ChatMessage(val text: String, val isUser: Boolean)
 
 @Composable
-fun ChatScreen(viewModel: ChatViewModel = viewModel()) {
+fun ChatScreen(
+    viewModel: ChatViewModel = viewModel(),
+    innerPadding: PaddingValues = PaddingValues()
+) {
     val messages = viewModel.messages
     val isLoading by viewModel.isLoading.collectAsState()
     var inputText by remember { mutableStateOf("") }
@@ -47,6 +50,9 @@ fun ChatScreen(viewModel: ChatViewModel = viewModel()) {
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding()
+            .padding(bottom = innerPadding.calculateBottomPadding())
+            .consumeWindowInsets(innerPadding)
     ) {
         // Header
         Text(
@@ -111,7 +117,9 @@ fun ChatScreen(viewModel: ChatViewModel = viewModel()) {
         Surface(
             color = MaterialTheme.colorScheme.surface,
             tonalElevation = 3.dp,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .imePadding()
         ) {
             Row(
                 modifier = Modifier
@@ -162,8 +170,6 @@ fun ChatScreen(viewModel: ChatViewModel = viewModel()) {
                 }
             }
         }
-        // Fix for keyboard gap: Only add padding if keyboard is taller than navigation bar
-        Spacer(Modifier.windowInsetsPadding(WindowInsets.ime.exclude(WindowInsets.navigationBars)))
     }
 }
 

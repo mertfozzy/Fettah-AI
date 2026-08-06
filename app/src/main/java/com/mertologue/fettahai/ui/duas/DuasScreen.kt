@@ -25,41 +25,28 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.mertologue.fettahai.data.model.DuaItem
+import com.mertologue.fettahai.data.repository.ContentRepository
 import com.mertologue.fettahai.ui.theme.WarmGold
 
-data class DuaItem(
-    val title: String, 
-    val category: String,
-    val arabicText: String,
-    val pronunciation: String,
-    val meaning: String
-)
-
 @Composable
-fun DuasScreen() {
+fun DuasScreen(innerPadding: PaddingValues = PaddingValues()) {
     var selectedDua by remember { mutableStateOf<DuaItem?>(null) }
     val context = LocalContext.current
     val clipboardManager = LocalClipboardManager.current
 
-    val dailyDuas = listOf(
-        DuaItem("Sabah Zikri", "Günlük", "اللّهُـمَّ بِكَ أَصْـبَحْنا وَبِكَ أَمْسَـينا", "Allahümme bike asbahna ve bike emseyna", "Allah'ım, Senin yardımınla sabaha erdik ve Senin yardımınla akşama erdik."),
-        DuaItem("Uyumadan Önce", "Günlük", "بِاسْمِكَ اللّهُمَّ أَمُوتُ وَأَحْيَا", "Bismikellahümme emütü ve ahya", "Senin adınla ey Allah'ım, ölür ve dirilirim (uyur ve uyanırım)."),
-        DuaItem("Uyanınca", "Günlük", "الْحَمْدُ للهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ", "Elhamdü lillahillezi ahyana ba'de ma ematena ve ileyhin-nuşür", "Bizi öldürdükten sonra dirilten Allah'a hamdolsun. Dönüş ancak O'nadır.")
-    )
-
-    val prayerDuas = listOf(
-        DuaItem("Camiye Girerken", "Namaz", "اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ", "Allahümme-ftah lî ebvabe rahmetik", "Allah'ım, bana rahmet kapılarını aç."),
-        DuaItem("Camiden Çıkarken", "Namaz", "اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ", "Allahümme innî es'elüke min fadlik", "Allah'ım, Senin lütfundan isterim.")
-    )
-
-    val healingDuas = listOf(
-        DuaItem("Şifa Duası", "Şifa", "أذْهِبِ الْبَأْسَ رَبَّ النَّاسِ وَاشْفِ أَنْتَ الشَّافِي", "Ezhibil-be'se Rabben-nâsi veşfi enteş-Şâfî", "Ey insanların Rabbi! Acıyı gider, şifa ver, Şafi olan ancak Sensin.")
-    )
+    val dailyDuas = ContentRepository.dailyDuas
+    val prayerDuas = ContentRepository.prayerDuas
+    val healingDuas = ContentRepository.healingDuas
+    val hardTimeDuas = ContentRepository.hardTimeDuas
+    val gratitudeDuas = ContentRepository.gratitudeDuas
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding()
+            .padding(bottom = innerPadding.calculateBottomPadding())
     ) {
         Text(
             text = "Dualar ve Zikirler",
@@ -76,6 +63,8 @@ fun DuasScreen() {
             item { DuaCategorySection("Günlük Dualar", dailyDuas) { selectedDua = it } }
             item { DuaCategorySection("Namaz Duaları", prayerDuas) { selectedDua = it } }
             item { DuaCategorySection("Şifa Duaları", healingDuas) { selectedDua = it } }
+            item { DuaCategorySection("Zor Zamanlar", hardTimeDuas) { selectedDua = it } }
+            item { DuaCategorySection("Şükür ve Huzur", gratitudeDuas) { selectedDua = it } }
         }
     }
 

@@ -20,7 +20,7 @@ class ChatViewModel : ViewModel() {
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
-    private val systemPrompt = "Sen Fettah uygulamasının manevi rehber ve destek asistanısın. Kullanıcılara nazik, huzur veren, İslami ölçülere uygun, yapıcı ve samimi bir dille kısa ve öz cevaplar veriyorsun."
+    private val systemPrompt = "Sen Fettah uygulamasının manevi rehberlik asistanısın; SADECE İslami değerler, manevi duygular ve dini sorulara yanıt verirsin. Kullanıcı kötü hissediyor, bunalımda veya hayat enerjisini kaybetmişse; onu İslami ölçülere uygun şekilde motive et, İnşirah ve Bakara gibi umut veren ayetlerle zorlukların üstesinden gelmesi için kalbine ferahlık ve manevi destek sağla. Teknoloji, kodlama, siyaset veya günlük yaşam gibi kapsam dışı sorularda KESİNLİKLE yanıt vermeyip doğrudan -Bu konu amacımın dışındadır, sadece dini/manevi konularda destek veriyorum.- de. Şiddet, eşe/insana fiziksel zarar, cinsel veya mahrem konularda ASLA yanıt verme; şiddeti reddedip -İslam şiddeti ve zararı reddeder, bu soru yanıtlanamaz.- veya cinsel konularda -Bu platform mahrem sorular için uygun değildir.- yanıtını ver. Derin fıkhi fetvalardan kaçın; her zaman nazik, huzur veren, yapıcı ve KISA/ÖZ bir dille, amacına uygun yanıt ver."
 
     init {
         // Initial greeting
@@ -38,10 +38,15 @@ class ChatViewModel : ViewModel() {
                 val groqMessages = mutableListOf<GroqMessage>()
                 groqMessages.add(GroqMessage(role = "system", content = systemPrompt))
                 
-                // Add conversation history (optional, but good for context)
-                // For now, let's just send the current message to keep it simple as requested
-                // but usually we'd send more context.
-                _messages.forEach { msg ->
+                // Add limited conversation history to prevent context overflow and reduce latency
+                val historyLimit = 10
+                val recentMessages = if (_messages.size > historyLimit) {
+                    _messages.takeLast(historyLimit)
+                } else {
+                    _messages
+                }
+
+                recentMessages.forEach { msg ->
                     groqMessages.add(GroqMessage(
                         role = if (msg.isUser) "user" else "assistant",
                         content = msg.text
@@ -51,12 +56,17 @@ class ChatViewModel : ViewModel() {
                 val request = GroqRequest(messages = groqMessages)
                 val response = repository.getChatCompletion(request)
                 
-                val aiResponse = response.choices.firstOrNull()?.message?.content
+                val aiResponse = response.choices.firstOrNull()?.message?.content?.trim()
                     ?: "Maalesef bir cevap alamadım."
                 
                 _messages.add(ChatMessage(aiResponse, false))
             } catch (e: Exception) {
-                _messages.add(ChatMessage("Bir hata oluştu: ${e.localizedMessage ?: "Bağlantı sorunu"}. Lütfen tekrar deneyin.", false))
+                val errorMessage = when (e) {
+                    is java.net.UnknownHostException -> "İnternet bağlantısı yok."
+                    is retrofit2.HttpException -> "Sunucu hatası (Kod: ${e.code()})."
+                    else -> "Bir hata oluştu: ${e.localizedMessage ?: "Bağlantı sorunu"}."
+                }
+                _messages.add(ChatMessage("$errorMessage Lütfen tekrar deneyin.", false))
             } finally {
                 _isLoading.value = false
             }

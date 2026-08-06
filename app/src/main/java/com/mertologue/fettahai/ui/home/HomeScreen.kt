@@ -34,7 +34,10 @@ import com.mertologue.fettahai.ui.theme.WarmGold
 
 @Composable
 fun HomeScreen(
-    viewModel: HomeViewModel = viewModel()
+    viewModel: HomeViewModel = viewModel(),
+    innerPadding: PaddingValues = PaddingValues(),
+    onOpenDrawer: () -> Unit = {},
+    onNavigateToSettings: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val countdown by viewModel.countdown.collectAsState()
@@ -43,7 +46,7 @@ fun HomeScreen(
     val userName by viewModel.userName.collectAsState()
 
     Surface(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().padding(bottom = innerPadding.calculateBottomPadding()).statusBarsPadding(),
         color = MaterialTheme.colorScheme.background
     ) {
         when (val state = uiState) {
@@ -58,7 +61,9 @@ fun HomeScreen(
                     countdown = countdown,
                     nextPrayer = nextPrayer,
                     dailyVerse = dailyVerse,
-                    userName = userName
+                    userName = userName,
+                    onOpenDrawer = onOpenDrawer,
+                    onNavigateToSettings = onNavigateToSettings
                 )
             }
             is HomeUiState.Error -> {
@@ -76,7 +81,9 @@ fun HomeContent(
     countdown: String,
     nextPrayer: String,
     dailyVerse: DailyVerse,
-    userName: String?
+    userName: String?,
+    onOpenDrawer: () -> Unit,
+    onNavigateToSettings: () -> Unit
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -84,7 +91,7 @@ fun HomeContent(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
-            HeaderSection(userName)
+            HeaderSection(userName, onOpenDrawer, onNavigateToSettings)
         }
         item {
             FeaturedNextPrayerCard(nextPrayer, countdown)
@@ -99,14 +106,14 @@ fun HomeContent(
 }
 
 @Composable
-fun HeaderSection(userName: String?) {
+fun HeaderSection(userName: String?, onOpenDrawer: () -> Unit, onNavigateToSettings: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = {}) {
+            IconButton(onClick = onOpenDrawer) {
                 Icon(Icons.Default.Menu, contentDescription = "Menü", tint = MaterialTheme.colorScheme.primary)
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -123,7 +130,7 @@ fun HeaderSection(userName: String?) {
                     )
                 }
             }
-            IconButton(onClick = {}) {
+            IconButton(onClick = onNavigateToSettings) {
                 Icon(Icons.Default.Settings, contentDescription = "Ayarlar", tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }

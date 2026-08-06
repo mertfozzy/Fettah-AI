@@ -23,8 +23,8 @@ android {
         applicationId = "com.mertologue.fettahai"
         minSdk = 24
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "2.2"
         buildFeatures {
             buildConfig = true
         }
@@ -102,6 +102,9 @@ dependencies {
 
     // Maps
     implementation(libs.maps.compose)
+
+    // WorkManager
+    implementation(libs.androidx.work.runtime.ktx)
 
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))

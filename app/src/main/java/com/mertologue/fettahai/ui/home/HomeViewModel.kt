@@ -4,12 +4,14 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.mertologue.fettahai.data.model.PrayerData
+import com.mertologue.fettahai.data.repository.DailyAdvice
 import com.mertologue.fettahai.data.repository.DailyContentRepository
 import com.mertologue.fettahai.data.repository.DailyDua
 import com.mertologue.fettahai.data.repository.DailyHadith
 import com.mertologue.fettahai.data.repository.DailyVerse
 import com.mertologue.fettahai.data.repository.PreferenceManager
 import com.mertologue.fettahai.data.repository.PrayerTimesRepository
+import com.mertologue.fettahai.notifications.PrayerNotificationManager
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -49,6 +51,9 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private val _dailyDua = MutableStateFlow(DailyContentRepository.getDailyDua())
     val dailyDua: StateFlow<DailyDua> = _dailyDua.asStateFlow()
 
+    private val _dailyAdvice = MutableStateFlow(DailyContentRepository.getDailyAdvice())
+    val dailyAdvice: StateFlow<DailyAdvice> = _dailyAdvice.asStateFlow()
+
     val userName: StateFlow<String?> = preferenceManager.userName.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
@@ -64,36 +69,53 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private fun fetchPrayerTimes() {
         viewModelScope.launch {
             try {
-                // Using Istanbul/Turkey as a default for localization
+                _uiState.value = HomeUiState.Loading
                 val response = repository.getPrayerTimes("Istanbul", "Turkey") 
                 _uiState.value = HomeUiState.Success(response.data)
-                startCountdown(response.data.timings)
+                
+                val timings = response.data.timings
+                val parsedTimings = listOf(
+                    "İmsak" to tryParseTime(timings.imsak),
+                    "Güneş" to tryParseTime(timings.gunes),
+                    "Öğle" to tryParseTime(timings.ogle),
+                    "İkindi" to tryParseTime(timings.ikindi),
+                    "Akşam" to tryParseTime(timings.aksam),
+                    "Yatsı" to tryParseTime(timings.yatsi)
+                ).filter { it.second != null } as List<Pair<String, LocalTime>>
+
+                if (parsedTimings.isNotEmpty()) {
+                    startCountdown(parsedTimings)
+                    // Schedule notifications
+                    val notificationManager = PrayerNotificationManager(getApplication())
+                    parsedTimings.forEach { (name, time) ->
+                        notificationManager.schedulePrayerAlarm(name, time.toString())
+                    }
+                }
             } catch (e: Exception) {
-                _uiState.value = HomeUiState.Error("Namaz vakitleri alınamadı.")
+                _uiState.value = HomeUiState.Error("Namaz vakitleri alınamadı: ${e.localizedMessage}")
             }
         }
     }
 
-    private fun startCountdown(timings: com.mertologue.fettahai.data.model.Timings) {
+    private fun tryParseTime(timeStr: String): LocalTime? {
+        return try {
+            LocalTime.parse(timeStr.take(5)) // Take HH:mm to avoid parsing issues with extras
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    private fun startCountdown(prayerTimes: List<Pair<String, LocalTime>>) {
         countdownJob?.cancel()
         countdownJob = viewModelScope.launch {
             while (true) {
                 val now = LocalTime.now()
-                val prayerTimes = listOf(
-                    "İmsak" to timings.imsak,
-                    "Güneş" to timings.gunes,
-                    "Öğle" to timings.ogle,
-                    "İkindi" to timings.ikindi,
-                    "Akşam" to timings.aksam,
-                    "Yatsı" to timings.yatsi
-                )
-
-                val next = prayerTimes.firstOrNull { 
-                    LocalTime.parse(it.second) > now 
-                } ?: prayerTimes.first()
+                
+                val next = prayerTimes.firstOrNull { it.second > now } 
+                    ?: prayerTimes.first()
 
                 _nextPrayer.value = next.first
-                val nextTime = LocalTime.parse(next.second)
+                val nextTime = next.second
                 
                 var diff = now.until(nextTime, ChronoUnit.SECONDS)
                 if (diff < 0) diff += 24 * 3600

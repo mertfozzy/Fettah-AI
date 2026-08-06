@@ -16,35 +16,21 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.mertologue.fettahai.data.model.Surah
+import com.mertologue.fettahai.data.repository.ContentRepository
 import com.mertologue.fettahai.ui.theme.WarmGold
 
-data class Surah(
-    val id: Int, 
-    val name: String, 
-    val turkishName: String, 
-    val arabicName: String, 
-    val verses: Int, 
-    val type: String,
-    val arabicText: String,
-    val turkishTranslation: String
-)
-
 @Composable
-fun QuranScreen() {
+fun QuranScreen(innerPadding: PaddingValues = PaddingValues()) {
     var selectedSurah by remember { mutableStateOf<Surah?>(null) }
-
-    val surahs = listOf(
-        Surah(1, "Al-Fatihah", "Fatiha", "الفاتحة", 7, "Mekkî", "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ (1) الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ (2) الرَّحْمَنِ الرَّحِيمِ (3) مَالِكِ يَوْمِ الدِّينِ (4) إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ (5) اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ (6) صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُOBİ عَلَيْهِمْ وَلَا الضَّالِّينَ (7)", "Rahman ve Rahim olan Allah'ın adıyla. Hamd, Alemlerin Rabbi Allah'a mahsustur. O, Rahman ve Rahimdir. Hesap gününün sahibidir. Yalnız Sana ibadet eder ve yalnız Senden yardım dileriz. Bizi doğru yola ilet; kendilerine nimet verdiklerinin yoluna. Gazaba uğrayanların ve sapmışların yoluna değil."),
-        Surah(36, "Ya-Sin", "Yasin", "يس", 83, "Mekkî", "يس (1) وَالْقُرْآنِ الْحَكِيمِ (2) إِنَّكَ لَمِنَ الْمُرْسَلِينَ (3) عَلَى صِرَاطٍ مُسْتَقِيمٍ (4) تَنْزِيلَ الْعَزِيزِ الرَّحِيمِ (5)...", "Yasin. Hikmet dolu Kur'an'a andolsun ki, sen elbette gönderilen peygamberlerdensin. Dosdoğru bir yol üzerindesin. (Bu Kur'an) üstün ve çok merhametli olan Allah tarafından indirilmiştir."),
-        Surah(112, "Al-Ikhlas", "İhlas", "الإخلاص", 4, "Mekkî", "قُلْ هُوَ اللَّهُ أَحَدٌ (1) اللَّهُ الصَّمَدُ (2) لَمْ يَلِدْ وَلَمı يُولَدْ (3) وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ (4)", "De ki: O, Allah'tır, tektir. Allah Samed'dir. O, doğurmamış ve doğurulmamıştır. Onun hiçbir dengi yoktur."),
-        Surah(113, "Al-Falaq", "Felak", "الفلق", 5, "Mekkî", "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ (1) مِنْ شَرِّ مَا خَلَقَ (2) وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ (3) وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ (4) وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ (5)", "De ki: Sabahın Rabbine sığınırım; yarattığı şeylerin şerrinden, karanlığı çöktüğü zaman gecenin şerrinden, düğümlere üfleyen büyücülerin şerrinden ve haset ettiği vakit hasetçinin şerrinden."),
-        Surah(114, "An-Nas", "Nas", "الناس", 6, "Mekkî", "قُلْ أَعُوذُ بِرَبِّ النَّاسِ (1) مَلِكِ النَّاسِ (2) إِلَهِ النَّاسِ (3) مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ (4) الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ (5) مِنَ الْجِنَّةِ وَالنَّاسِ (6)", "De ki: İnsanların Rabbine sığınırım; insanların malikine, insanların ilahına; o sinsi vesvesecinin şerrinden ki, insanların göğüslerine vesvese verir; gerek cinlerden, gerekse insanlardan.")
-    )
+    val surahs = ContentRepository.surahs
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding()
+            .padding(bottom = innerPadding.calculateBottomPadding())
     ) {
         Text(
             text = "Kuran-ı Kerim",

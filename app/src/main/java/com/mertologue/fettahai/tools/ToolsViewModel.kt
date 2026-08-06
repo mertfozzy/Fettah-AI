@@ -13,6 +13,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.mertologue.fettahai.data.repository.ContentRepository
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.maps.model.LatLng
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,7 +30,6 @@ data class Mosque(val name: String, val location: LatLng, val distance: String)
 data class QuizQuestion(val question: String, val options: List<String>, val correctAnswerIndex: Int, val explanation: String)
 
 class ToolsViewModel(application: Application) : AndroidViewModel(application) {
-
     private val sensorManager = QiblaSensorManager(application)
     private val fusedLocationClient = LocationServices.getFusedLocationProviderClient(application)
     private val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -48,18 +48,11 @@ class ToolsViewModel(application: Application) : AndroidViewModel(application) {
     val qiblaAngle: StateFlow<Float> = _qiblaAngle.asStateFlow()
 
     // Nearby Mosques
-    private val _nearbyMosques = MutableStateFlow<List<Mosque>>(emptyList())
+    private val _nearbyMosques = MutableStateFlow<List<Mosque>>(ContentRepository.mosques)
     val nearbyMosques: StateFlow<List<Mosque>> = _nearbyMosques.asStateFlow()
 
     // Quiz
-    private val _quizQuestion = MutableStateFlow(
-        QuizQuestion(
-            "Which of the pillars of Islam is a financial obligation?",
-            listOf("Prayer (Salah)", "Fasting (Sawm)", "Almsgiving (Zakat)", "Pilgrimage (Hajj)"),
-            2,
-            "Zakat is the requirement that certain Muslims, who are wealthy enough, must give a portion of their wealth to the poor."
-        )
-    )
+    private val _quizQuestion = MutableStateFlow(ContentRepository.quizQuestions.first())
     val quizQuestion: StateFlow<QuizQuestion> = _quizQuestion.asStateFlow()
 
     private val _selectedOptionIndex = MutableStateFlow<Int?>(null)
@@ -77,15 +70,7 @@ class ToolsViewModel(application: Application) : AndroidViewModel(application) {
     val zikirLimit = MutableStateFlow(33)
 
     init {
-        fetchNearbyMosques()
-    }
-
-    private fun fetchNearbyMosques() {
-        // Mock data for demo
-        _nearbyMosques.value = listOf(
-            Mosque("Regent's Park Mosque", LatLng(51.5284, -0.1654), "1.2km"),
-            Mosque("East London Mosque", LatLng(51.5175, -0.0655), "3.5km")
-        )
+        // fetchNearbyMosques() // No longer needed if static for now
     }
 
     fun selectQuizOption(index: Int) {
